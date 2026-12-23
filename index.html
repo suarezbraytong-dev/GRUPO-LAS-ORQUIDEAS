@@ -1,15 +1,20 @@
 <!DOCTYPE html>
 <html lang="es">
-<head> 
+<head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>GRUPO LAS ORQUIDEAS</title>
-<meta name="description" content="Previsión Exequial en Cali desde $25.000/mes. Afiliación en 30 min. 8 beneficiarios. Atención 24h">
+<title>GRUPO LAS ORQUIDEAS - Previsión Exequial Cali | Desde $25.000/mes</title>
+<link rel="icon" type="image/png" href="favicon.png">
+<meta name="description" content="Funeraria en Cali, Floralia, La Base, Ciudadela Floralia. Previsión Exequial desde $25.000/mes. Afiliación en 30 min. Atención 24h. Los Olivos y Grupo Recordar.">
+<meta name="keywords" content="funeraria cali, funeraria floralia, prevision exequial cali, las orquideas cali, los olivos cali, grupo recordar cali">
+<link rel="icon" href="favicon.png">
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,Arial}
-body{background:#fff;color:#333}
-header{background:linear-gradient(135deg,#5a189a,#7b2cbf);color:white;padding:60px 20px;text-align:center}
+body{background:#fff;color:#333;line-height:1.5}
+.topbar{background:#2d0a4e;color:#fff;padding:8px 20px;font-size:12px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.topbar a{color:#e0aaff;text-decoration:none;font-weight:bold}
+header{background:linear-gradient(135deg,#3a0a66,#5a189a 55%,#7b2cbf);color:white;padding:50px 20px 70px;text-align:center}
 .btn{padding:14px 28px;border-radius:30px;font-weight:bold;text-decoration:none;display:inline-block;margin:8px;cursor:pointer;border:none}
-.btn-verde{background:#25D366;color:white}.btn-morado{background:#5a189a;color:white}.btn-blanco{background:white;color:#5a189a}
+.btn-verde{background:#25D366;color:white}.btn-morado{background:#5a189a;color:white}.btn-blanco{background:white;color:#5a189a}.btn-naranja{background:#ff9f1c;color:white}.btn-rojo{background:#e71d36;color:white}
 .planes{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;max-width:1100px;margin:-40px auto 40px;padding:20px}
 .plan{background:white;border-radius:20px;padding:30px;box-shadow:0 15px 35px rgba(0,0,0,.15);text-align:center;border-top:6px solid #5a189a;position:relative}
 .plan.destacado{transform:scale(1.05);border-top-color:#ff9f1c}
@@ -18,14 +23,43 @@ header{background:linear-gradient(135deg,#5a189a,#7b2cbf);color:white;padding:60
 .plan ul li{padding:8px 0;border-bottom:1px solid #f0f0f0}
 .plan ul li::before{content:"✅ "}
 .seccion{max-width:1100px;margin:40px auto;padding:0 20px}
+.seccion h2{text-align:center;color:#5a189a;margin-bottom:20px;font-size:26px}
+.beneficios{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.beneficio{background:#f8f0ff;padding:22px;border-radius:16px;text-align:center;border:1px solid #e0d4ff}
+.beneficio .emoji{font-size:36px}
+.beneficio h3{color:#5a189a;margin:8px 0;font-size:16px}
+.pasos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px;text-align:center}
+.paso{background:#fff;border:2px solid #e0aaff;padding:22px;border-radius:16px}
+.paso .num{background:#5a189a;color:#fff;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:20px;margin:0 auto 10px}
+.servicios{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.servicio{background:#f8f0ff;padding:16px;border-radius:12px;text-align:center;font-size:14px;font-weight:600}
+.testimonios{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:15px}
+.testi{background:#fff;border:1px solid #eee;border-radius:16px;padding:20px;box-shadow:0 8px 20px rgba(0,0,0,.06)}
+.testi .stars{color:#ff9f1c}
+.faq{max-width:800px;margin:0 auto}
+.faq-item{border:1px solid #e0d4ff;border-radius:12px;margin:8px 0;overflow:hidden}
+.faq-q{background:#f8f0ff;padding:15px;cursor:pointer;font-weight:bold;color:#5a189a;display:flex;justify-content:space-between}
+.faq-a{padding:0 15px;max-height:0;overflow:hidden;transition:.3s}
+.faq-item.abierto .faq-a{padding:15px;max-height:200px}
 .verificador{background:linear-gradient(135deg,#f5e6ff,#e0aaff);padding:50px 20px;text-align:center;border-radius:20px;margin:40px 20px}
 .form-box{max-width:700px;margin:30px auto;background:#f8f0ff;padding:25px;border-radius:20px;border:2px solid #7b2cbf}
 .form-box input,.form-box select{width:100%;padding:13px;margin:8px 0;border:2px solid #c8b6ff;border-radius:10px;font-size:15px}
 .form-box label{font-weight:bold;color:#5a189a;font-size:13px;text-align:left;display:block;margin-top:10px}
 .mapa{width:100%;height:380px;border:0;border-radius:16px;margin-top:15px}
 .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
-footer{background:#1a1a1a;color:#aaa;padding:30px;text-align:center;margin-top:40px}
-@media(max-width:700px){.grid-2{grid-template-columns:1fr}.plan.destacado{transform:scale(1)}}
+.red-box{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.red-opt{padding:14px;border-radius:12px;border:2px solid #ddd;text-align:center;cursor:pointer;font-weight:bold;background:#fff}
+.red-opt.activo{border-color:#5a189a;background:#f3eefc;box-shadow:0 0 0 3px #e0aaff55}
+.pago-box{background:#fff;border:2px solid #25D366;border-radius:16px;padding:20px;max-width:700px;margin:0 auto;text-align:center}
+.pago-box .monto{font-size:32px;font-weight:bold;color:#5a189a}
+.barrios{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.barrio{background:#f8f0ff;border:1px solid #e0aaff;padding:8px 14px;border-radius:20px;font-size:13px;font-weight:600;color:#5a189a}
+.emergencia{background:#e71d36;color:#fff;padding:25px 20px;text-align:center;border-radius:16px;margin:20px}
+.emergencia h2{color:#fff !important}
+.wa-float{position:fixed;bottom:20px;right:20px;background:#25D366;color:#fff;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;text-decoration:none;box-shadow:0 10px 25px rgba(0,0,0,.3);z-index:999}
+footer{background:#1a1a1a;color:#aaa;padding:30px 30px 90px;text-align:center;margin-top:40px}
+footer a{color:#e0aaff}
+@media(max-width:700px){.grid-2{grid-template-columns:1fr}.plan.destacado{transform:scale(1)}.topbar{justify-content:center}}
 </style>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -38,35 +72,138 @@ window.fb = { collection, getDocs, doc, setDoc };
 </head>
 <body>
 
+<div class="topbar">
+<span>🌺 GRUPO LAS ORQUIDEAS - Cali | Atención 24 Horas</span>
+<span><a href="verificar.html">✅ Verificar Afiliación</a> &nbsp;|&nbsp; 🚨 <a href="tel:+573141234567" style="color:#ff9f9f">Emergencia: 314 123 4567</a></span>
+</div>
+
 <header>
 <div style="font-size:60px">🌺</div>
 <h1>GRUPO LAS ORQUIDEAS</h1>
-<p>Previsión Exequial en Cali - Desde $25.000/mes - Afiliación en 30 min</p>
-<p>📍 Cra 28 # 45-12, Cali - Valle | 🕒 24 Horas</p>
-<div style="margin-top:20px">
+<p style="font-size:18px;margin-top:8px">Tu familia protegida, sin preocupaciones.<br>Previsión Exequial en Cali - Desde <b>$25.000/mes</b></p>
+<p style="margin-top:10px;opacity:.9">📍 Cra 28 # 45-12, Cali - Valle | 🕒 24 Horas | ⚡ Afiliación en 30 min</p>
+<p style="margin-top:10px"><span style="background:#2d6a4f;padding:4px 12px;border-radius:20px;font-size:12px">🌿 LOS OLIVOS</span> <span style="background:#9d4edd;padding:4px 12px;border-radius:20px;font-size:12px">🕊️ GRUPO RECORDAR</span></p>
+<div style="margin-top:22px">
 <a class="btn btn-verde" href="#formAfiliacion">📝 Afiliarme Ahora</a>
-<a class="btn btn-blanco" href="#ubicacion">📍 Ver Mapa</a>
+<a class="btn btn-blanco" href="#planes">💰 Ver Planes</a>
+<a class="btn btn-rojo" href="tel:+573141234567">🚨 EMERGENCIA - LLAMAR</a>
 </div>
+<p style="font-size:12px;margin-top:12px;opacity:.8">⭐ +500 familias afiliadas en Cali | Sin papeleo | Sin examen médico</p>
 </header>
+
+<div class="emergencia" style="max-width:1100px;margin:20px auto;position:relative;z-index:2">
+<h2>🚨 ¿Tienes una emergencia ahora mismo?</h2>
+<p>No esperes, llámanos y llegamos en minutos. Atención 24 horas.</p>
+<div style="margin-top:12px"><a class="btn" style="background:#fff;color:#e71d36;font-size:18px" href="tel:+573141234567">📞 LLAMAR AHORA: 314 123 4567</a> <a class="btn btn-verde" href="https://wa.me/573158297501?text=🚨%20EMERGENCIA,%20necesito%20servicio%20funerario%20ahora" target="_blank">💬 WhatsApp Emergencia</a></div>
+</div>
 
 <div class="planes" id="planes">
 <div class="plan"><h3>PLAN BÁSICO</h3><div class="precio">$25.000<small>/mes</small></div><ul><li>2 beneficiarios</li><li>Ataúd estándar</li><li>Sala 24h</li><li>Carroza</li><li>Trámites</li></ul><button class="btn btn-morado" onclick="setPlan('BASICO')">Elegir Básico</button></div>
-<div class="plan destacado"><div style="background:#ff9f1c;color:white;padding:5px 12px;border-radius:20px;font-size:12px;position:absolute;top:-12px;left:50%;transform:translateX(-50%)">MÁS VENDIDO</div><h3>PLAN FAMILIAR</h3><div class="precio">$40.000<small>/mes</small></div><ul><li>8 beneficiarios</li><li>Ataúd premium</li><li>Sala + café</li><li>Buseta 20 personas</li><li>Flores + obituario</li><li>Bóveda 4 años</li></ul><button class="btn btn-verde" onclick="setPlan('FAMILIAR')">Elegir Familiar</button></div>
+<div class="plan destacado"><div style="background:#ff9f1c;color:white;padding:5px 12px;border-radius:20px;font-size:12px;position:absolute;top:-12px;left:50%;transform:translateX(-50%)">MÁS VENDIDO ⭐</div><h3>PLAN FAMILIAR</h3><div class="precio">$40.000<small>/mes</small></div><ul><li>8 beneficiarios</li><li>Ataúd premium</li><li>Sala + café</li><li>Buseta 20 personas</li><li>Flores + obituario</li><li>Bóveda 4 años</li></ul><button class="btn btn-verde" onclick="setPlan('FAMILIAR')">Elegir Familiar</button></div>
 <div class="plan"><h3>PLAN PREMIUM</h3><div class="precio">$70.000<small>/mes</small></div><ul><li>10 beneficiarios + mascota</li><li>Ataúd de lujo</li><li>Sala premium</li><li>Bóveda perpetuidad</li><li>Repatriación</li></ul><button class="btn btn-morado" onclick="setPlan('PREMIUM')">Elegir Premium</button></div>
 </div>
 
+<div class="seccion" id="pagar">
+<h2>💳 Paga tu mensualidad aquí - Sin salir de la web</h2>
+<div class="pago-box">
+<p style="color:#666;font-size:13px">Escribe tu cédula y tu plan, y paga con Nequi o Bold en 1 minuto</p>
+<div class="grid-2" style="margin-top:12px;text-align:left">
+<div><label style="font-weight:bold;color:#5a189a;font-size:13px">Tu cédula</label><input id="pago_cedula" placeholder="Ej: 1234567890" style="width:100%;padding:13px;border:2px solid #c8b6ff;border-radius:10px"></div>
+<div><label style="font-weight:bold;color:#5a189a;font-size:13px">Tu plan</label><select id="pago_plan" onchange="actualizarMonto()" style="width:100%;padding:13px;border:2px solid #c8b6ff;border-radius:10px"><option value="25000">BASICO - $25.000</option><option value="40000" selected>FAMILIAR - $40.000</option><option value="70000">PREMIUM - $70.000</option></select></div>
+</div>
+<div class="monto" id="montoPago">$40.000</div>
+<p style="font-size:12px;color:#666">Después de pagar, mándanos el comprobante por WhatsApp y te activamos de inmediato.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:12px">
+<a class="btn btn-verde" style="flex:1;min-width:180px" href="https://wa.me/573158297501?text=Hola,%20quiero%20pagar%20mi%20mensualidad%20por%20Nequi" target="_blank">📱 Pagar con NEQUI</a>
+<a class="btn" style="flex:1;min-width:180px;background:#5a189a;color:#fff" href="https://wa.me/573158297501?text=Hola,%20quiero%20pagar%20mi%20mensualidad%20por%20Bold" target="_blank">💳 Pagar con BOLD</a>
+</div>
+<p style="font-size:11px;color:#888;margin-top:8px">Nequi: 315 829 7501 - A nombre de Grupo Las Orquídeas. Guarda tu comprobante.</p>
+</div>
+</div>
+
+<div class="seccion">
+<h2>💜 ¿Por qué más de 500 familias nos eligen?</h2>
+<div class="beneficios">
+<div class="beneficio"><div class="emoji">⚡</div><h3>Afiliación en 30 min</h3><p>Sin papeleo, sin examen médico, todo por WhatsApp.</p></div>
+<div class="beneficio"><div class="emoji">🕒</div><h3>Atención 24 Horas</h3><p>Cuando nos necesites, estamos. Día, noche, festivos.</p></div>
+<div class="beneficio"><div class="emoji">👨‍👩‍👧</div><h3>Hasta 10 Beneficiarios</h3><p>Toda tu familia cubierta con un solo plan.</p></div>
+<div class="beneficio"><div class="emoji">💰</div><h3>Desde $25.000/mes</h3><p>Menos de $850 al día para tener tranquilidad total.</p></div>
+</div>
+</div>
+
+<div class="seccion">
+<h2>📍 Cobertura en Cali - Llegamos a tu barrio</h2>
+<p style="text-align:center;color:#666;max-width:700px;margin:0 auto 15px">Estamos en La Base, Cali, y cubrimos toda la ciudad. Si tu barrio está aquí, te atendemos en minutos.</p>
+<div class="barrios">
+<span class="barrio">📍 Ciudadela Floralia</span><span class="barrio">📍 La Base</span><span class="barrio">📍 Floralia</span><span class="barrio">📍 Los Guaduales</span><span class="barrio">📍 Petecuy</span><span class="barrio">📍 Manzanares</span><span class="barrio">📍 San Luis</span><span class="barrio">📍 El Sena</span><span class="barrio">📍 Las Delicias</span><span class="barrio">📍 Salomia</span><span class="barrio">📍 Fonaviemcali</span><span class="barrio">📍 Villa del Lago</span><span class="barrio">📍 Compartir</span><span class="barrio">📍 Calimio</span><span class="barrio">📍 Todo Cali</span>
+</div>
+<p style="text-align:center;margin-top:12px;font-size:13px;color:#5a189a;font-weight:bold">¿No ves tu barrio? Escríbenos, igual te cubrimos → <a href="https://wa.me/573158297501?text=Hola,%20¿cubren%20mi%20barrio?" target="_blank" style="color:#25D366">Preguntar por WhatsApp</a></p>
+</div>
+
+<div class="seccion">
+<h2>🛠️ ¿Qué incluye tu servicio?</h2>
+<div class="servicios">
+<div class="servicio">⚰️ Ataúd</div>
+<div class="servicio">🏛️ Sala de Velación 24h</div>
+<div class="servicio">🚗 Carroza + Buseta</div>
+<div class="servicio">🌸 Arreglo Floral</div>
+<div class="servicio">📋 Trámites Legales</div>
+<div class="servicio">🪦 Bóveda / Cremación</div>
+<div class="servicio">☕ Café + Atención</div>
+<div class="servicio">📰 Obituario</div>
+</div>
+</div>
+
+<div class="seccion">
+<h2>📝 ¿Cómo afiliarte? En 3 pasos</h2>
+<div class="pasos">
+<div class="paso"><div class="num">1</div><h3 style="color:#5a189a">Llena el formulario</h3><p>Nombre, cédula, WhatsApp y el plan que quieres. 2 minutos.</p></div>
+<div class="paso"><div class="num">2</div><h3 style="color:#5a189a">Te escribimos</h3><p>Te confirmamos por WhatsApp tu plan, RED y beneficiarios.</p></div>
+<div class="paso"><div class="num">3</div><h3 style="color:#5a189a">Quedas afiliado</h3><p>Te enviamos tu contrato y carnet con QR. ¡Listo!</p></div>
+</div>
+<div style="text-align:center;margin-top:20px"><a class="btn btn-verde" href="#formAfiliacion">Empezar Ahora →</a></div>
+</div>
+
 <div class="seccion" id="formAfiliacion">
-<h2 style="text-align:center;color:#5a189a">📝 Afíliate en 2 minutos - Directo a mi WhatsApp</h2>
+<h2>📝 Afíliate en 2 minutos - Directo a WhatsApp</h2>
 <div class="form-box">
 <label>Nombre completo *</label><input id="f_nombre" placeholder="Ej: Braytong Suarez">
 <label>Cédula *</label><input id="f_cedula" placeholder="Ej: 1234567890">
 <label>WhatsApp *</label><input id="f_whats" placeholder="Ej: 3001234567">
-<label>Barrio en Cali</label><input id="f_barrio" placeholder="Ej: Ciudadela Floralia">
+<label>Barrio en Cali</label><input id="f_barrio" placeholder="Ej: Ciudadela Floralia" list="listaBarrios">
+<datalist id="listaBarrios"><option value="Ciudadela Floralia"><option value="La Base"><option value="Floralia"><option value="Los Guaduales"><option value="Petecuy"><option value="Manzanares"><option value="San Luis"><option value="El Sena"><option value="Las Delicias"><option value="Salomia"></datalist>
+<label>RED que prefieres *</label>
+<div class="red-box">
+<div class="red-opt activo" id="redOlivos" onclick="setRed('LOS OLIVOS')">🌿 LOS OLIVOS<br><small style="font-weight:normal">Red tradicional</small></div>
+<div class="red-opt" id="redRecordar" onclick="setRed('GRUPO RECORDAR')">🕊️ GRUPO RECORDAR<br><small style="font-weight:normal">Red premium</small></div>
+</div>
+<input type="hidden" id="f_red" value="LOS OLIVOS">
 <label>Plan que quieres *</label>
 <select id="f_plan"><option value="">Selecciona plan</option><option value="BASICO">BASICO $25.000 - 2 ben</option><option value="FAMILIAR" selected>FAMILIAR $40.000 - 8 ben</option><option value="PREMIUM">PREMIUM $70.000 - 10 ben</option></select>
 <label>¿Cuántos beneficiarios?</label><select id="f_ben"><option>2 personas</option><option>4 personas</option><option>8 personas - Familiar</option><option>10 personas - Premium</option></select>
 <label>Mensaje adicional</label><input id="f_msg" placeholder="Ej: Quiero afiliarme hoy mismo">
 <button class="btn btn-verde" style="width:100%;font-size:18px;padding:16px;margin-top:15px" onclick="enviarWhatsApp()">💬 ENVIAR AFILIACIÓN POR WHATSAPP</button>
+<p id="estadoLead" style="text-align:center;font-size:12px;color:#5a189a;margin-top:8px"></p>
+</div>
+</div>
+
+<div class="seccion">
+<h2>⭐ Lo que dicen nuestras familias</h2>
+<div class="testimonios">
+<div class="testi"><div class="stars">⭐⭐⭐⭐⭐</div><p>"Me afilié en 20 minutos por WhatsApp, sin salir de la casa. Cuando falleció mi papá, llegaron en 30 minutos y nos ayudaron con todo."</p><b>- María G. - Floralia, Cali</b></div>
+<div class="testi"><div class="stars">⭐⭐⭐⭐⭐</div><p>"El plan familiar es lo mejor, tengo a mis 8 beneficiarios por $40.000. Ya tengo mi carnet con QR y todo en regla."</p><b>- Carlos M. - La Base, Cali</b></div>
+<div class="testi"><div class="stars">⭐⭐⭐⭐⭐</div><p>"Atención 24 horas de verdad. Me contestaron a las 2am y me acompañaron en todo el proceso. Muy humanos."</p><b>- Lorena S. - Ciudadela Floralia</b></div>
+</div>
+</div>
+
+<div class="seccion">
+<h2>❓ Preguntas Frecuentes</h2>
+<div class="faq">
+<div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">¿Desde cuándo quedo cubierto? <span>+</span></div><div class="faq-a">Desde el mismo día que te afilias y pagas tu primera cuota. Te enviamos tu contrato y carnet con QR de inmediato.</div></div>
+<div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">¿Quiénes pueden ser beneficiarios? <span>+</span></div><div class="faq-a">Hijos, esposo/a, papás, hermanos, abuelos, sobrinos. Tú eliges hasta 8 o 10 según tu plan. Pueden tener CC, TI o RC.</div></div>
+<div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">¿Cómo pago mi mensualidad? <span>+</span></div><div class="faq-a">Puedes pagar en Efectivo, Nequi o Bold desde esta misma web en la sección "Paga tu mensualidad". Te recordamos por WhatsApp antes de tu vencimiento.</div></div>
+<div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">¿Qué pasa si me atraso? <span>+</span></div><div class="faq-a">Tienes unos días de gracia. Si te atrasas más de 30 días tu plan se suspende, pero puedes reactivarlo poniéndote al día con nosotros.</div></div>
+<div class="faq-item"><div class="faq-q" onclick="toggleFaq(this)">¿Qué diferencia hay entre Los Olivos y Recordar? <span>+</span></div><div class="faq-a">Son las 2 redes funerarias con las que trabajamos. Tú eliges cuál prefieres al afiliarte. Ambas tienen sala, carroza y atención 24h.</div></div>
 </div>
 </div>
 
@@ -78,14 +215,15 @@ window.fb = { collection, getDocs, doc, setDoc };
 </div>
 
 <div class="seccion" id="ubicacion">
-<h2 style="text-align:center;color:#5a189a;margin-bottom:15px">📍 Dónde estamos</h2>
+<h2>📍 Dónde estamos</h2>
 <div class="grid-2">
 <div>
 <div style="background:#f8f0ff;padding:20px;border-radius:14px">
 <h3 style="color:#5a189a">🌺 GRUPO Las Orquideas</h3>
 <p>📍 <b>Cra 28 # 45-12, La Base, Cali</b></p>
-<p>📞 314 123 4567 | 💬 300 123 4567 (24h)</p>
-<p>🕒 Atención 24 horas</p>
+<p>📞 <a href="tel:+573141234567">314 123 4567</a> | 💬 300 123 4567 (24h)</p>
+<p>🕒 Atención 24 horas, todos los días</p>
+<p>📍 Cubrimos: Floralia, La Base, Petecuy, Guaduales y todo Cali</p>
 <div style="margin-top:15px">
 <a class="btn btn-verde" href="https://wa.me/573001234567?text=Hola,%20quiero%20ubicacion" target="_blank">💬 WhatsApp</a>
 <a class="btn btn-morado" href="https://www.google.com/maps/search/?api=1&query=Carrera+28+%2345-12+Cali" target="_blank">📍 Google Maps</a>
@@ -98,43 +236,57 @@ window.fb = { collection, getDocs, doc, setDoc };
 
 <footer>
 <p>🌺 GRUPO LAS ORQUIDEAS - Cali</p>
-<p><a href="/verificar.html" targe="_black" style="color:#e0aaff">Verificador</a>
-<p style="font-size:11px;margin-top:10px;opacity:.6">© 2026 Las Orquideas</p>
+<p><a href="verificar.html">✅ Verificar Afiliación</a> | <a href="tel:+573141234567">🚨 Emergencia 24h</a></p>
+<p style="font-size:12px;margin-top:8px">Funeraria en Cali - Floralia - La Base - Petecuy - Guaduales - Todo Cali</p>
+<p style="font-size:11px;margin-top:10px;opacity:.6">© 2026 Las Orquideas - Previsión Exequial Cali</p>
 </footer>
 
+<a class="wa-float" href="https://wa.me/573158297501?text=Hola,%20quiero%20afiliarme%20a%20Las%20Orquideas" target="_blank">💬</a>
+
 <script>
-const MI_WHATSAPP = "573158297501"; // <-- TU NUMERO REAL
+const MI_WHATSAPP = "573158297501";
+const MI_TELEFONO = "573141234567";
 const BASE_URL = window.location.origin + window.location.pathname.replace('index.html','').replace(/\/$/,'');
 
+function toggleFaq(el){
+  let item = el.parentElement;
+  item.classList.toggle('abierto');
+  el.querySelector('span').innerText = item.classList.contains('abierto') ? '-' : '+';
+}
+function actualizarMonto(){
+  let v = document.getElementById('pago_plan').value;
+  document.getElementById('montoPago').innerText = '$' + parseInt(v).toLocaleString();
+}
+function setRed(red){
+  document.getElementById('f_red').value = red;
+  document.getElementById('redOlivos').classList.toggle('activo', red==='LOS OLIVOS');
+  document.getElementById('redRecordar').classList.toggle('activo', red==='GRUPO RECORDAR');
+}
 function setPlan(plan){
-  let sel = document.getElementById('f_plan');
-  if(plan==='BASICO') sel.value='BASICO';
-  if(plan==='FAMILIAR') sel.value='FAMILIAR';
-  if(plan==='PREMIUM') sel.value='PREMIUM';
+  document.getElementById('f_plan').value = plan;
   document.getElementById('formAfiliacion').scrollIntoView({behavior:'smooth'});
 }
-
 async function enviarWhatsApp(){
  let n=document.getElementById('f_nombre').value.trim();
  let c=document.getElementById('f_cedula').value.trim();
  let w=document.getElementById('f_whats').value.trim();
  let b=document.getElementById('f_barrio').value.trim();
  let p=document.getElementById('f_plan').value;
+ let red=document.getElementById('f_red').value;
  let nb=document.getElementById('f_ben').value;
  let m=document.getElementById('f_msg').value.trim();
  if(!n||!c||!w||!p) return alert('Falta nombre, cédula, WhatsApp y plan');
-
- // 1. Guardar LEAD en Firebase para que no se pierda
+ document.getElementById('estadoLead').innerText = '⏳ Guardando tu solicitud...';
  try{
    const {doc,setDoc} = window.fb;
-   await setDoc(doc(window.dbF,"leads",c+"_"+Date.now()), {nombre:n, cedula:c, whats:w, barrio:b, plan:p, beneficiarios:nb, mensaje:m, fecha:new Date().toISOString(), estado:"NUEVO_WEB"});
- }catch(e){}
-
- let linkVerif = BASE_URL + "/verificar.html?cedula=" + c;
- let texto=`🌺 *NUEVA AFILIACIÓN WEB - LAS ORQUIDEAS*%0A%0A👤 *Nombre:* ${n}%0A🪪 *Cédula:* ${c}%0A📱 *WhatsApp:* ${w}%0A📍 *Barrio:* ${b||'No indicó'}%0A📦 *Plan:* ${p}%0A👨‍👩‍👧 *Beneficiarios:* ${nb}%0A💬 *Mensaje:* ${m||'Quiero afiliarme ya'}`;
- window.open(`https://wa.me/${MI_WHATSAPP}?text=${texto}`,'_blank');
+   await setDoc(doc(window.dbF,"leads",c+"_"+Date.now()), {nombre:n, cedula:c, whats:w, barrio:b, plan:p, funeraria:red, beneficiarios:nb, mensaje:m, fecha:new Date().toISOString(), estado:"NUEVO_WEB"});
+   document.getElementById('estadoLead').innerText = '✅ Solicitud guardada. Te abrimos WhatsApp...';
+ }catch(e){
+   document.getElementById('estadoLead').innerText = '⚠️ Te abrimos WhatsApp igual.';
+ }
+ let texto=`🌺 *NUEVA AFILIACIÓN WEB - LAS ORQUIDEAS*%0A%0A👤 *Nombre:* ${n}%0A🪪 *Cédula:* ${c}%0A📱 *WhatsApp:* ${w}%0A📍 *Barrio:* ${b||'No indicó'}%0A🌐 *RED:* ${red}%0A📦 *Plan:* ${p}%0A👨‍👩‍👧 *Beneficiarios:* ${nb}%0A💬 *Mensaje:* ${m||'Quiero afiliarme ya'}`;
+ setTimeout(()=>{ window.open(`https://wa.me/${MI_WHATSAPP}?text=${texto}`,'_blank'); }, 500);
 }
-
 async function verificarWeb(){
  let ced=document.getElementById('cedulaWeb').value.trim();
  if(!ced) return alert('Escribe cédula');
@@ -144,7 +296,7 @@ async function verificarWeb(){
    const snap = await getDocs(collection(window.dbF,"afiliados"));
    let found = snap.docs.map(d=>d.data()).find(a=>a.cedula===ced);
    if(found){
-     document.getElementById('resultadoWeb').innerHTML=`✅ <b>${found.nombre}</b> está ACTIVO - Plan ${found.plan} <br><a href="verificar.html?cedula=${ced}">Ver carnet con QR</a>`;
+     document.getElementById('resultadoWeb').innerHTML=`✅ <b>${found.nombre}</b> está ACTIVO - Plan ${found.plan} - ${found.funeraria||''} <br><a href="verificar.html?cedula=${ced}">Ver carnet con QR</a>`;
    }else{
      document.getElementById('resultadoWeb').innerHTML=`❌ Cédula ${ced} no encontrada - <a href="#formAfiliacion">Afíliate aquí</a>`;
    }
