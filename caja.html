@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cajeras - Las Orquideas</title>
+<link rel="icon" href="favicon.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,Arial}
+body{background:#f0eef5;min-height:100vh;padding:20px 15px}
+.login{max-width:380px;margin:50px auto;background:#fff;padding:28px;border-radius:20px;text-align:center;box-shadow:0 15px 40px rgba(0,0,0,.15)}
+.container{max-width:1150px;margin:0 auto;background:#fff;padding:20px;border-radius:20px;display:none;box-shadow:0 15px 40px rgba(0,0,0,.1)}
+input,select{width:100%;padding:12px;margin:6px 0;border:2px solid #c8b6ff;border-radius:10px;font-size:14px}
+button{background:#5a189a;color:#fff;padding:11px 16px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;margin:2px;font-size:13px}
+button:hover{filter:brightness(1.1)}
+.verde{background:#2ec4b6}.rojo{background:#e71d36}.naranja{background:#ff9f1c}
+.card{background:#f8f0ff;padding:14px;border-radius:12px;margin:10px 0;border-left:5px solid #7b2cbf}
+table{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+th,td{border:1px solid #eee;padding:8px;text-align:center}
+th{background:#5a189a;color:#fff}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px}
+.caja-box{background:#fff;border:1px solid #e0d4ff;border-radius:12px;padding:12px;text-align:center}
+.caja-box b{font-size:18px;color:#5a189a}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tab{padding:10px 16px;background:#eee;border-radius:20px;cursor:pointer;font-weight:bold;font-size:13px}
+.tab.activo{background:#5a189a;color:#fff}
+.modulo{display:none}.modulo.activo{display:block}
+.vuelto-box{background:#eafff3;border:2px solid #25D366;padding:12px;border-radius:12px;text-align:center;font-size:18px;font-weight:bold;color:#166534;margin:10px 0}
+.deuda-box{background:#fffbeb;border:2px solid #ff9f1c;padding:12px;border-radius:12px;margin:10px 0}
+.mes-chip{display:inline-block;padding:6px 12px;border:2px solid #ddd;border-radius:20px;margin:4px;cursor:pointer;font-size:12px;font-weight:bold;background:#fff}
+.mes-chip.sel{background:#5a189a;color:#fff;border-color:#5a189a}
+.modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:9999}
+.modal-box{background:#fff;padding:20px;border-radius:14px;max-width:520px;width:92%;max-height:90vh;overflow-y:auto}
+.recibo{border:2px dashed #333;padding:18px;background:#fff;text-align:center;font-size:13px;line-height:1.6}
+.firma-pad{border:3px dashed #7b2cbf;width:100%;height:110px;background:#fff;border-radius:8px;touch-action:none}
+.preview-img{max-width:100%;max-height:180px;border-radius:10px;border:2px solid #ddd;margin-top:8px}
+@media(max-width:700px){.grid-2,.grid-4{grid-template-columns:1fr 1fr}}
+@media print{body *{visibility:hidden}.recibo, .recibo *{visibility:visible}.recibo{position:fixed;top:0;left:0;width:100%;border:none}}
+</style>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, collection, getDocs, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+const firebaseConfig = { apiKey: "AIzaSyCX4d3w5FrCWUtM4e8lSYoNF6rtLh7HEuc", authDomain: "las-orquideas-f7a31.firebaseapp.com", projectId: "las-orquideas-f7a31", storageBucket: "las-orquideas-f7a31.firebasestorage.app", messagingSenderId: "971405331667", appId: "1:971405331667:web:ea97bcdf5020515c1d5826" };
+const app=initializeApp(firebaseConfig); const db=getFirestore(app); const auth=getAuth(app);
+let DB={afiliados:[],pagos:[],pendientes:[],asesores:[]};
+let sesion=null, mesesSel=[], comprobanteData='', ultimoPago=null, firmaCierre=null, ctxCierre=null, pintandoCierre=false;
+const PRECIOS={BASICO:25000,FAMILIAR:40000,PREMIUM:70000};
+function getEstado(a){
+  let pagos=DB.pagos.filter(p=>p.cedula===a.cedula).sort((x,y)=>new Date(y.fecha)-new Date(x.fecha));
+  let ultima=pagos.length?new Date(pagos[0].fecha):new Date(a.fecha);
+  let vence=new Date(ultima); vence.setDate(vence.getDate()+30);
+  let diff=Math.ceil((vence-new Date())/86400000);
+  if(diff<-30) return 'SUSPENDIDO'; if(diff<0) return 'VENCIDO'; if(diff<=5) return 'POR VENCER'; return 'AL DIA';
+}
+function mesesAdeudados(a){
+  let pagados=new Set(DB.pagos.filter(p=>p.cedula===a.cedula).map(p=>p.mes));
+  let lista=[]; let d=new Date(a.fecha||Date.now()); d.setDate(1);
+  let hoy=new Date(); hoy.setDate(1);
+  while(d<=hoy){ let m=d.toISOString().slice(0,7); if(!pagados.has(m)) lista.push(m); d.setMonth(d.getMonth()+1); if(lista.length>12) break; }
+  return lista;
+}
+async function cargar(){
+  try{
+    DB.afiliados=(await getDocs(collection(db,"afiliados"))).docs.map(d=>d.data());
+    DB.pagos=(await getDocs(collection(db,"pagos"))).docs.map(d=>d.data());
+    DB.asesores=(await getDocs(collection(db,"asesores"))).docs.map(d=>d.data());
+    try{ DB.pendientes=(await getDocs(collection(db,"pagos_pendientes"))).docs.map(d=>({id:d.id,...d.data()})); }catch(e){ DB.pendientes=[]; }
+    renderTodo();
+  }catch(e){ alert('Error cargando: '+e.message); }
+}
+window.loginCaja = async function(){
+  let u=document.getElementById('l_user').value.trim(), p=document.getElementById('l_pass').value.trim();
+  if(!u||!p) return alert('Falta correo y clave');
+  let email=u.includes('@')?u:u+'@orquideas.com';
+  try{
+    await signInWithEmailAndPassword(auth,email,p);
+    await cargar();
+    let as=DB.asesores.find(a=>a.email && a.email.toLowerCase()===email.toLowerCase());
+    sesion=as||{nombre:email,user:u,email:email,rol:'CAJERA'};
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('app').style.display='block';
+    document.getElementById('cajeraNombre').innerText=sesion.nombre+' - '+(sesion.rol||'CAJERA');
+    renderTodo();
+  }catch(e){ alert('Error login: '+e.message); }
+}
+window.salir = async function(){ await signOut(auth); location.reload(); }
+window.tab = function(i){
+  document.querySelectorAll('.modulo').forEach((m,idx)=>m.classList.toggle('activo',idx===i));
+  document.querySelectorAll('.tab').forEach((t,idx)=>t.classList.toggle('activo',idx===i));
+  if(i===3) renderMorosos();
+  if(i===4) setTimeout(initFirmaCierre,300);
+}
+function renderTodo(){ renderPendientes(); renderCierre(); renderPagosHoy(); renderMorosos(); cargarSelectAfiliados(); }
+function cargarSelectAfiliados(){
+  let sel=document.getElementById('p_afi'); if(!sel) return;
+  sel.innerHTML='<option value="">Buscar afiliado por nombre o cédula...</option>'+DB.afiliados.map(a=>`<option value="${a.cedula}">${a.nombre} - ${a.cedula} - ${a.plan} - ${a.funeraria||''}</option>`).join('');
+  let busc=document.getElementById('buscaAfiCaja');
+  if(busc){ busc.oninput=()=>{ let q=busc.value.toLowerCase(); let f=DB.afiliados.filter(a=>(a.nombre+' '+a.cedula).toLowerCase().includes(q)); sel.innerHTML='<option value="">Seleccione...</option>'+f.map(a=>`<option value="${a.cedula}">${a.nombre} - ${a.cedula} - ${a.plan}</option>`).join(''); if(f.length===1){ sel.value=f[0].cedula; mostrarAfiliado(); } }; }
+}
+window.mostrarAfiliado = function(){
+  let ced=document.getElementById('p_afi').value;
+  let div=document.getElementById('infoAfiCaja');
+  mesesSel=[];
+  if(!ced){ div.innerHTML=''; document.getElementById('deudaBox').innerHTML=''; return; }
+  let a=DB.afiliados.find(x=>x.cedula===ced);
+  let misPagos=DB.pagos.filter(p=>p.cedula===ced).sort((x,y)=>new Date(y.fecha)-new Date(x.fecha));
+  let ultimo=misPagos[0];
+  let deuda=mesesAdeudados(a);
+  let totalDeuda=deuda.length*(PRECIOS[a.plan]||40000);
+  div.innerHTML=`<div class="card"><b>${a.nombre}</b> - CC ${a.cedula} - <b>${getEstado(a)}</b><br>Plan: ${a.plan} ($${(PRECIOS[a.plan]||0).toLocaleString()}) | RED: ${a.funeraria||''}<br>Último pago: ${ultimo ? ultimo.mes+' - $'+ultimo.valor.toLocaleString()+' - '+ultimo.metodo : 'Sin pagos'}<br>Tel: ${a.tel||'-'}</div>`;
+  let deudaHtml=`<div class="deuda-box"><b>💰 Deuda total: $${totalDeuda.toLocaleString()} (${deuda.length} meses)</b><br><small>Toca los meses que va a pagar:</small><br>${deuda.length? deuda.map(m=>`<span class="mes-chip" onclick="toggleMes('${m}',this)">${m}</span>`).join('') : '✅ Sin deuda - Está al día'}<div style="margin-top:10px"><b>Total a pagar: <span id="totalSel">$0</span></b></div></div>`;
+  document.getElementById('deudaBox').innerHTML=deudaHtml;
+  document.getElementById('p_valor').value=PRECIOS[a.plan]||40000;
+  actualizarVuelto();
+}
+window.toggleMes = function(m, el){
+  el.classList.toggle('sel');
+  if(mesesSel.includes(m)) mesesSel=mesesSel.filter(x=>x!==m); else mesesSel.push(m);
+  let a=DB.afiliados.find(x=>x.cedula===document.getElementById('p_afi').value);
+  let total=mesesSel.length*(PRECIOS[a.plan]||40000);
+  document.getElementById('totalSel').innerText='$'+total.toLocaleString();
+  document.getElementById('p_valor').value=total;
+  actualizarVuelto();
+}
+window.actualizarVuelto = function(){
+  let total=parseInt(document.getElementById('p_valor').value)||0;
+  let con=parseInt(document.getElementById('p_conCuanto').value)||0;
+  let metodo=document.getElementById('p_metodo').value;
+  let div=document.getElementById('vueltoBox');
+  if(metodo!=='Efectivo' || !con){ div.innerHTML=''; return; }
+  let vuelto=con-total;
+  if(vuelto<0) div.innerHTML=`<div class="vuelto-box" style="background:#fef2f2;border-color:#e71d36;color:#991b1b">⚠️ Falta $${Math.abs(vuelto).toLocaleString()} - No alcanza</div>`;
+  else div.innerHTML=`<div class="vuelto-box">💵 Vuelto: $${vuelto.toLocaleString()}<br><small>Pagó con $${con.toLocaleString()} - Total $${total.toLocaleString()}</small></div>`;
+}
+window.leerComprobante = function(input){
+  let file=input.files[0]; if(!file) return;
+  let reader=new FileReader();
+  reader.onload=function(e){ comprobanteData=e.target.result; document.getElementById('previewComp').innerHTML=`<img src="${comprobanteData}" class="preview-img"><br><small>✅ Foto cargada</small>`; };
+  reader.readAsDataURL(file);
+}
+window.registrarPagoCaja = async function(){
+  let ced=document.getElementById('p_afi').value, valor=parseInt(document.getElementById('p_valor').value), metodo=document.getElementById('p_metodo').value, ref=document.getElementById('p_ref').value.trim();
+  if(!ced) return alert('Elige afiliado');
+  if(!mesesSel.length) return alert('Toca los meses que va a pagar en la deuda');
+  if(!valor) return alert('Falta valor');
+  let afi=DB.afiliados.find(a=>a.cedula===ced);
+  let ase=DB.asesores.find(a=>a.user && afi.asesor && a.user.toLowerCase()===afi.asesor.toLowerCase());
+  let porMes=Math.round(valor/mesesSel.length);
+  let comPorMes=Math.round(porMes*((ase?ase.comision:15)/100));
+  let folio='REC-'+Date.now().toString().slice(-6);
+  try{
+    for(let mes of mesesSel){
+      let nuevo={cedula:ced,mes:mes,valor:porMes,comision:comPorMes,asesor:afi.asesor,metodo:metodo,referencia:ref||folio,cajera:sesion.nombre,comprobante:comprobanteData?comprobanteData.slice(0,5000):'',fecha:new Date().toISOString(),id:Date.now()+Math.random()};
+      await setDoc(doc(db,"pagos", ced+'_'+mes+'_'+nuevo.id), nuevo);
+      DB.pagos.push(nuevo);
+    }
+    ultimoPago={folio:folio,afi:afi,meses:[...mesesSel],valor:valor,metodo:metodo,ref:ref||folio,cajera:sesion.nombre,fecha:new Date()};
+    renderTodo(); mostrarAfiliado();
+    alert('✅ Pago registrado: $'+valor.toLocaleString()+' - '+mesesSel.length+' meses - Folio '+folio);
+    document.getElementById('modalRecibo').style.display='flex';
+    mostrarRecibo();
+    comprobanteData=''; document.getElementById('previewComp').innerHTML='';
+  }catch(e){ alert('Error: '+e.message); }
+}
+function mostrarRecibo(){
+  let p=ultimoPago;
+  document.getElementById('reciboBody').innerHTML=`
+    <div class="recibo" id="reciboPrint">
+      <div style="font-size:28px">🌺</div>
+      <b style="font-size:18px;color:#5a189a">GRUPO LAS ORQUIDEAS</b><br>
+      <small>Funeraria - Cali | Cra 28 # 45-12, La Base</small><br>
+      <small>Tel: 314 123 4567 | 24 Horas</small><br>
+      <hr style="border-top:2px dashed #333;margin:10px 0">
+      <b>RECIBO DE PAGO</b><br><b>Folio: ${p.folio}</b><br>
+      <hr style="border-top:2px dashed #333;margin:10px 0">
+      <div style="text-align:left">
+      <b>Afiliado:</b> ${p.afi.nombre}<br>
+      <b>CC:</b> ${p.afi.cedula}<br>
+      <b>Plan:</b> ${p.afi.plan} | <b>RED:</b> ${p.afi.funeraria||''}<br>
+      <b>Meses pagados:</b> ${p.meses.join(', ')}<br>
+      <b>Método:</b> ${p.metodo}<br>
+      <b>Referencia:</b> ${p.ref}<br>
+      <b>Fecha:</b> ${p.fecha.toLocaleString()}<br>
+      <b>Cajera:</b> ${p.cajera}<br>
+      </div>
+      <hr style="border-top:2px dashed #333;margin:10px 0">
+      <div style="font-size:22px;font-weight:bold">TOTAL: $${p.valor.toLocaleString()}</div>
+      <hr style="border-top:2px dashed #333;margin:10px 0">
+      <small>Gracias por tu pago. Con este recibo tu cobertura queda activa.<br>Verifica en: las-orquideas-f7a31.web.app/verificar.html?cedula=${p.afi.cedula}</small><br><br>
+      <div>__________________________<br><small>Firma Cajera: ${p.cajera}</small></div>
+    </div>`;
+}
+window.imprimirRecibo = function(){ window.print(); }
+window.cerrarRecibo = function(){ document.getElementById('modalRecibo').style.display='none'; }
+window.waRecibo = function(){
+  let p=ultimoPago; if(!p) return;
+  let texto=`🌺 *RECIBO LAS ORQUIDEAS*%0A✅ Pago recibido: $${p.valor.toLocaleString()}%0AFolio: ${p.folio}%0AMeses: ${p.meses.join(', ')}%0AMétodo: ${p.metodo}%0AAfiliado: ${p.afi.nombre}%0ACajera: ${p.cajera}%0AGracias por tu pago.`;
+  window.open('https://wa.me/57'+(p.afi.tel||'').replace(/\D/g,'')+'?text='+texto,'_blank');
+}
+function renderPendientes(){
+  let tb=document.querySelector('#tablaPend tbody'); if(!tb) return; tb.innerHTML='';
+  let pendientes=DB.pendientes.filter(p=>p.estado==='PENDIENTE');
+  document.getElementById('countPend').innerText=pendientes.length;
+  if(!pendientes.length){ tb.innerHTML='<tr><td colspan="7">✅ No hay pagos pendientes por confirmar</td></tr>'; return; }
+  pendientes.forEach(p=>{
+    tb.innerHTML+=`<tr><td>${p.nombre||p.cedula}<br><small>${p.cedula}</small></td><td>${p.mes}</td><td>$${(p.valor||0).toLocaleString()}</td><td>${p.metodo}</td><td>${p.referencia||'-'}<br><small>${p.whats||''}</small></td><td>${p.fecha? p.fecha.split('T')[0] : ''}</td><td><button class="verde" onclick="aprobarPendiente('${p.id}')">✅ Aprobar</button><button class="rojo" onclick="rechazarPendiente('${p.id}')">❌ Rechazar</button></td></tr>`;
+  });
+}
+window.aprobarPendiente = async function(id){
+  let p=DB.pendientes.find(x=>x.id===id); if(!p) return;
+  if(!confirm('¿Aprobar pago de '+p.nombre+' - $'+p.valor+' - '+p.mes+'?')) return;
+  let afi=DB.afiliados.find(a=>a.cedula===p.cedula);
+  let ase=afi ? DB.asesores.find(a=>a.user && afi.asesor && a.user.toLowerCase()===afi.asesor.toLowerCase()) : null;
+  let com=Math.round((p.valor||0)*((ase?ase.comision:15)/100));
+  let nuevo={cedula:p.cedula,mes:p.mes,valor:p.valor,comision:com,asesor:afi?afi.asesor:'',metodo:p.metodo,referencia:p.referencia||'',cajera:sesion.nombre,fecha:new Date().toISOString(),id:Date.now()};
+  try{
+    await setDoc(doc(db,"pagos", p.cedula+'_'+p.mes+'_'+nuevo.id), nuevo);
+    await setDoc(doc(db,"pagos_pendientes", id), {...p, estado:'APROBADO', aprobadoPor:sesion.nombre, fechaAprobado:new Date().toISOString()});
+    DB.pagos.push(nuevo); DB.pendientes=DB.pendientes.map(x=>x.id===id?{...x,estado:'APROBADO'}:x);
+    renderTodo(); alert('✅ Pago aprobado y registrado. El afiliado ya queda AL DÍA.');
+  }catch(e){ alert('Error: '+e.message); }
+}
+window.rechazarPendiente = async function(id){
+  let motivo=prompt('Motivo de rechazo:'); if(motivo===null) return;
+  let p=DB.pendientes.find(x=>x.id===id);
+  try{ await setDoc(doc(db,"pagos_pendientes", id), {...p, estado:'RECHAZADO', motivo:motivo||''}); DB.pendientes=DB.pendientes.map(x=>x.id===id?{...x,estado:'RECHAZADO'}:x); renderTodo(); alert('Pago rechazado'); }catch(e){ alert('Error: '+e.message); }
+}
+function renderMorosos(){
+  let tb=document.querySelector('#tablaMorosos tbody'); if(!tb) return; tb.innerHTML='';
+  let morosos=DB.afiliados.filter(a=>getEstado(a)!=='AL DIA').map(a=>{
+    let deuda=mesesAdeudados(a); return {...a, deudaMeses:deuda, deudaTotal:deuda.length*(PRECIOS[a.plan]||40000), estado:getEstado(a)};
+  }).sort((a,b)=>b.deudaTotal-a.deudaTotal);
+  document.getElementById('countMorosos').innerText=morosos.length;
+  if(!morosos.length){ tb.innerHTML='<tr><td colspan="6">✅ Nadie debe - Todos al día</td></tr>'; return; }
+  morosos.forEach(a=>{
+    let msg=encodeURIComponent(`Hola ${a.nombre}, somos de LAS ORQUIDEAS 🌺. Tienes pendiente $${a.deudaTotal.toLocaleString()} (${a.deudaMeses.join(', ')}). ¿Te ayudamos a ponerte al día por Nequi / Efectivo?`);
+    tb.innerHTML+=`<tr><td>${a.nombre}<br><small>${a.cedula}</small></td><td>${a.plan}<br><small>${a.funeraria||''}</small></td><td><b>${a.estado}</b></td><td>$${a.deudaTotal.toLocaleString()}<br><small>${a.deudaMeses.join(', ')}</small></td><td>${a.tel||'-'}</td><td><a href="https://wa.me/57${(a.tel||'').replace(/\D/g,'')}?text=${msg}" target="_blank"><button class="verde">📲 Cobrar</button></a><button onclick="irACobrar('${a.cedula}')">💳 Cobrar Aquí</button></td></tr>`;
+  });
+}
+window.irACobrar = function(ced){
+  tab(1);
+  document.getElementById('p_afi').value=ced; mostrarAfiliado();
+  document.getElementById('buscaAfiCaja').value='';
+}
+function renderCierre(){
+  let hoy=new Date().toISOString().split('T')[0];
+  let pagosHoy=DB.pagos.filter(p=>p.fecha && p.fecha.startsWith(hoy));
+  let tot=pagosHoy.reduce((s,p)=>s+p.valor,0);
+  let ef=pagosHoy.filter(p=>p.metodo==='Efectivo').reduce((s,p)=>s+p.valor,0);
+  let ne=pagosHoy.filter(p=>p.metodo==='Nequi').reduce((s,p)=>s+p.valor,0);
+  let bo=pagosHoy.filter(p=>p.metodo==='Bold').reduce((s,p)=>s+p.valor,0);
+  let com=pagosHoy.reduce((s,p)=>s+p.comision,0);
+  document.getElementById('cierreCaja').innerHTML=`<b style="font-size:16px">📦 CIERRE HOY - Total: $${tot.toLocaleString()} | ${pagosHoy.length} pagos</b><div class="grid-4" style="margin-top:10px"><div class="caja-box">💵 Efectivo en sistema<br><b>$${ef.toLocaleString()}</b><br><small>${pagosHoy.filter(p=>p.metodo==='Efectivo').length} pagos</small></div><div class="caja-box">📱 Nequi<br><b>$${ne.toLocaleString()}</b><br><small>${pagosHoy.filter(p=>p.metodo==='Nequi').length} pagos</small></div><div class="caja-box">💳 Bold<br><b>$${bo.toLocaleString()}</b><br><small>${pagosHoy.filter(p=>p.metodo==='Bold').length} pagos</small></div><div class="caja-box" style="background:#fff3cd">💰 Comisión<br><b>$${com.toLocaleString()}</b><br><small>Neto: $${(tot-com).toLocaleString()}</small></div></div>`;
+  let efInput=document.getElementById('efSistema'); if(efInput) efInput.value=ef;
+}
+window.calcularDiferencia = function(){
+  let sistema=parseInt(document.getElementById('efSistema').value)||0;
+  let fisico=parseInt(document.getElementById('efFisico').value)||0;
+  let diff=fisico-sistema;
+  let div=document.getElementById('diffCierre');
+  if(!document.getElementById('efFisico').value){ div.innerHTML=''; return; }
+  if(diff===0) div.innerHTML=`<div style="background:#dcfce7;padding:12px;border-radius:10px;font-weight:bold;color:#166534;text-align:center">✅ CUADRA PERFECTO - Efectivo físico = Sistema</div>`;
+  else if(diff>0) div.innerHTML=`<div style="background:#fffbeb;padding:12px;border-radius:10px;font-weight:bold;color:#92400e;text-align:center">⚠️ SOBRA $${diff.toLocaleString()} - Tienes más efectivo que en sistema</div>`;
+  else div.innerHTML=`<div style="background:#fef2f2;padding:12px;border-radius:10px;font-weight:bold;color:#991b1b;text-align:center">❌ FALTA $${Math.abs(diff).toLocaleString()} - Tienes menos efectivo que en sistema</div>`;
+}
+function initFirmaCierre(){
+  let c=document.getElementById('canvasCierre'); if(!c) return;
+  c.width=c.parentElement.clientWidth; c.height=110; ctxCierre=c.getContext('2d'); ctxCierre.fillStyle='#fff'; ctxCierre.fillRect(0,0,c.width,c.height); ctxCierre.lineWidth=2.5; ctxCierre.lineCap='round'; ctxCierre.strokeStyle='#000';
+  function pos(e){ let r=c.getBoundingClientRect(); if(e.touches&&e.touches[0]) return {x:e.touches[0].clientX-r.left,y:e.touches[0].clientY-r.top}; return {x:e.clientX-r.left,y:e.clientY-r.top}; }
+  c.onmousedown=(e)=>{pintandoCierre=true; let p=pos(e); ctxCierre.beginPath(); ctxCierre.moveTo(p.x,p.y);};
+  c.onmousemove=(e)=>{if(!pintandoCierre) return; let p=pos(e); ctxCierre.lineTo(p.x,p.y); ctxCierre.stroke();};
+  c.onmouseup=()=>{pintandoCierre=false;};
+  c.ontouchstart=(e)=>{pintandoCierre=true; let p=pos(e); ctxCierre.beginPath(); ctxCierre.moveTo(p.x,p.y); e.preventDefault();};
+  c.ontouchmove=(e)=>{if(!pintandoCierre) return; let p=pos(e); ctxCierre.lineTo(p.x,p.y); ctxCierre.stroke(); e.preventDefault();};
+  c.ontouchend=()=>{pintandoCierre=false;};
+}
+window.limpiarFirmaCierre = function(){ let c=document.getElementById('canvasCierre'); ctxCierre.fillStyle='#fff'; ctxCierre.fillRect(0,0,c.width,c.height); firmaCierre=null; }
+window.guardarFirmaCierre = function(){ firmaCierre=document.getElementById('canvasCierre').toDataURL(); alert('✅ Firma guardada'); }
+window.cerrarCajaFinal = async function(){
+  let sistema=parseInt(document.getElementById('efSistema').value)||0;
+  let fisico=parseInt(document.getElementById('efFisico').value)||0;
+  if(!document.getElementById('efFisico').value) return alert('Pon cuánto efectivo tienes en mano físicamente');
+  if(!firmaCierre) return alert('Firma el cierre primero');
+  let hoy=new Date().toISOString().split('T')[0];
+  let pagosHoy=DB.pagos.filter(p=>p.fecha && p.fecha.startsWith(hoy));
+  let tot=pagosHoy.reduce((s,p)=>s+p.valor,0);
+  let ne=pagosHoy.filter(p=>p.metodo==='Nequi').reduce((s,p)=>s+p.valor,0);
+  let bo=pagosHoy.filter(p=>p.metodo==='Bold').reduce((s,p)=>s+p.valor,0);
+  let diff=fisico-sistema;
+  try{
+    await setDoc(doc(db,"cierres", hoy+'_'+sesion.user+'_'+Date.now()), {fecha:hoy, cajera:sesion.nombre, total:tot, efectivoSistema:sistema, efectivoFisico:fisico, diferencia:diff, nequi:ne, bold:bo, pagos:pagosHoy.length, firma:firmaCierre, fechaCierre:new Date().toISOString()});
+    let texto=`📦 *CIERRE DE CAJA - LAS ORQUIDEAS*%0A📅 Fecha: ${hoy}%0A👩‍💼 Cajera: ${sesion.nombre}%0A%0A💵 Efectivo Sistema: $${sistema.toLocaleString()}%0A💵 Efectivo Físico: $${fisico.toLocaleString()}%0A${diff===0?'✅ CUADRA PERFECTO': diff>0?'⚠️ SOBRA $'+diff.toLocaleString():'❌ FALTA $'+Math.abs(diff).toLocaleString()}%0A📱 Nequi: $${ne.toLocaleString()}%0A💳 Bold: $${bo.toLocaleString()}%0A💰 TOTAL: $${tot.toLocaleString()}%0A📄 Pagos: ${pagosHoy.length}%0A✍️ Firmado por ${sesion.nombre}`;
+    window.open('https://wa.me/573158297501?text='+texto,'_blank');
+    alert('✅ Cierre guardado y enviado a Lorena');
+  }catch(e){ alert('Error: '+e.message); }
+}
+function renderPagosHoy(){
+  let tb=document.querySelector('#tablaHoy tbody'); if(!tb) return; tb.innerHTML='';
+  let hoy=new Date().toISOString().split('T')[0];
+  let pagosHoy=DB.pagos.filter(p=>p.fecha && p.fecha.startsWith(hoy)).slice().reverse();
+  if(!pagosHoy.length){ tb.innerHTML='<tr><td colspan="6">Sin pagos hoy</td></tr>'; return; }
+  pagosHoy.forEach(p=>{
+    let afi=DB.afiliados.find(a=>a.cedula===p.cedula);
+    tb.innerHTML+=`<tr><td>${afi?afi.nombre:p.cedula}<br><small>${p.cedula}</small></td><td>${p.mes}</td><td>$${p.valor.toLocaleString()}</td><td>${p.metodo}</td><td>${p.cajera||'-'}</td><td>${p.fecha.split('T')[1].slice(0,5)}</td></tr>`;
+  });
+}
+window.recargar = function(){ cargar(); }
+document.getElementById('estadoFirebase').innerText='✅ Listo - Ingresa con tu correo';
+</script>
+</head>
+<body>
+<div id="splash" style="position:fixed;top:0;left:0;width:100%;height:100%;background:linear-gradient(180deg,#2d0a4e,#5a189a);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;transition:opacity .5s">
+  <img src="favicon.png" style="width:130px;height:130px;border-radius:50%;border:4px solid #fff;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:latido 1.2s infinite">
+  <h1 style="color:#fff;font-size:28px;margin:18px 0 4px;letter-spacing:1px">🌺 LAS ORQUIDEAS</h1>
+  <p style="color:#e0aaff;font-size:13px;letter-spacing:3px;font-weight:bold">FUNERARIA • CALI • 24 HORAS</p>
+  <div style="width:180px;height:6px;background:rgba(255,255,255,.25);border-radius:10px;margin-top:20px;overflow:hidden"><div id="barraSplash" style="width:0%;height:100%;background:#fff;border-radius:10px;transition:width .3s"></div></div>
+  <p id="textoSplash" style="color:#fff;font-size:12px;margin-top:10px">Cargando...</p>
+</div>
+<style>@keyframes latido{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}</style>
+<script>
+  let p=0;
+  let iv=setInterval(()=>{
+    p+=Math.random()*25; if(p>100) p=100;
+    let b=document.getElementById('barraSplash'); if(b) b.style.width=p+'%';
+    let t=document.getElementById('textoSplash');
+    if(t){ if(p<40) t.innerText='Conectando...'; else if(p<80) t.innerText='Cargando caja...'; else t.innerText='Listo 🌺'; }
+    if(p>=100){ clearInterval(iv); setTimeout(()=>{
+      let s=document.getElementById('splash'); if(s){ s.style.opacity='0'; setTimeout(()=>s.style.display='none',500); }
+    },400); }
+  },250);
+</script>
+<div id="modalRecibo" class="modal"><div class="modal-box"><div id="reciboBody"></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><button class="verde" style="flex:1" onclick="imprimirRecibo()">🖨️ Imprimir Recibo</button><button style="flex:1;background:#25D366" onclick="waRecibo()">📲 Mandar por WhatsApp</button><button class="rojo" style="flex:1" onclick="cerrarRecibo()">Cerrar</button></div></div></div>
+<div id="loginBox" class="login"><h1 style="color:#5a189a">🌺 LAS ORQUIDEAS</h1><p style="color:#666;font-size:13px">Solo Cajeras</p><input id="l_user" placeholder="CORREO - Ej: lorenasuarez@orquideas.com"><input id="l_pass" type="password" placeholder="CONTRASEÑA"><button style="width:100%;padding:13px" onclick="loginCaja()">INGRESAR A CAJA</button><p id="estadoFirebase" style="font-size:11px">Conectando...</p></div>
+<div id="app" class="container">
+<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;align-items:center"><h1 style="color:#5a189a">Las Orquideas</h1><div><b id="cajeraNombre"></b> &nbsp; <button class="rojo" onclick="salir()">Salir</button> <button onclick="recargar()">🔄 Recargar</button></div></div>
+<div id="cierreCaja" class="card" style="background:#e6fffa"></div>
+<div class="tabs"><div class="tab activo" onclick="tab(0)">⏳ Pendientes (<span id="countPend">0</span>)</div><div class="tab" onclick="tab(1)">💳 Cobrar</div><div class="tab" onclick="tab(2)">📄 Pagos Hoy</div><div class="tab" onclick="tab(3)">🚨 Morosos (<span id="countMorosos">0</span>)</div><div class="tab" onclick="tab(4)">🔒 Cerrar Caja</div></div>
+<div id="m0" class="modulo activo"><h3>⏳ Pagos Pendientes por Confirmar</h3><p style="font-size:13px;color:#666">Pagos que el cliente reportó desde la web. Revisa el comprobante y dale Aprobar.</p><table id="tablaPend"><thead><tr><th>Afiliado</th><th>Mes</th><th>Valor</th><th>Método</th><th>Referencia / WhatsApp</th><th>Fecha</th><th>Acción</th></tr></thead><tbody></tbody></table></div>
+<div id="m1" class="modulo"><h3>💳 Cobrar - En Oficina</h3><div class="card"><input id="buscaAfiCaja" placeholder="🔍 Buscar afiliado por nombre o cédula..."><select id="p_afi" onchange="mostrarAfiliado()"></select><div id="infoAfiCaja"></div><div id="deudaBox"></div><div class="grid-2"><div><label>Valor Total a Pagar</label><input type="number" id="p_valor" value="40000" oninput="actualizarVuelto()"></div><div><label>Método</label><select id="p_metodo" onchange="actualizarVuelto()"><option>Efectivo</option><option>Nequi</option><option>Bold</option></select></div></div><div class="grid-2"><div><label>¿Con cuánto paga? (Solo Efectivo)</label><input type="number" id="p_conCuanto" placeholder="Ej: 50000" oninput="actualizarVuelto()"></div><div><label>Referencia / Comprobante</label><input id="p_ref" placeholder="Ej: 123456"></div></div><div id="vueltoBox"></div><label>📸 Foto del Comprobante (Nequi/Bold) - Opcional</label><input type="file" accept="image/*" onchange="leerComprobante(this)"><div id="previewComp"></div><button class="verde" style="width:100%;padding:14px;margin-top:10px" onclick="registrarPagoCaja()">✅ REGISTRAR PAGO + RECIBO</button></div></div>
+<div id="m2" class="modulo"><h3>📄 Pagos de Hoy</h3><table id="tablaHoy"><thead><tr><th>Afiliado</th><th>Mes</th><th>Valor</th><th>Método</th><th>Cajera</th><th>Hora</th></tr></thead><tbody></tbody></table></div>
+<div id="m3" class="modulo"><h3>🚨 Morosos - Quiénes deben</h3><p style="font-size:13px;color:#666">A todos les puedes cobrar por WhatsApp o cobrarles aquí mismo.</p><table id="tablaMorosos"><thead><tr><th>Afiliado</th><th>Plan</th><th>Estado</th><th>Deuda</th><th>Tel</th><th>Acción</th></tr></thead><tbody></tbody></table></div>
+<div id="m4" class="modulo"><h3>🔒 Cerrar Caja - Final del Día</h3><div class="card"><label>Efectivo según Sistema (automático)</label><input id="efSistema" readonly><label>💵 Efectivo Físico en Mano - Cuéntalo y ponlo aquí *</label><input type="number" id="efFisico" placeholder="Ej: 250000" oninput="calcularDiferencia()"><div id="diffCierre" style="margin:10px 0"></div><label>✍️ Firma de la Cajera *</label><canvas id="canvasCierre" class="firma-pad"></canvas><div style="display:flex;gap:8px;margin-top:8px"><button class="rojo" onclick="limpiarFirmaCierre()" style="flex:1">Borrar Firma</button><button class="verde" onclick="guardarFirmaCierre()" style="flex:1">Guardar Firma</button></div><button style="width:100%;padding:14px;margin-top:14px;background:#e71d36" onclick="cerrarCajaFinal()">🔒 CERRAR CAJA + ENVIAR A LORENA</button></div></div>
+</div>
+</body></html>
