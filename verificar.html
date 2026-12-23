@@ -1,16 +1,45 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Verificar Afiliación - Las Orquideas</title>
+<link rel="icon" type="image/png" href="favicon.png">
 <style>
-body{font-family:Arial;background:linear-gradient(135deg,#f5e6ff,#e0c3ff);min-height:100vh;padding:20px;text-align:center}
-.top{max-width:600px;margin:0 auto 15px;background:#111;color:#fff;padding:10px 18px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
-.badge{background:#dcfce7;color:#166534;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800}
-.box{max-width:600px;margin:0 auto;background:#fff;padding:30px;border-radius:20px;box-shadow:0 15px 40px rgba(0,0,0,.2)}
-.ok{color:#166534;background:#f0fdf4;border:1px solid #bbf7d0;padding:10px;border-radius:10px;font-weight:bold;font-size:16px}
-.bad{color:#991b1b;background:#fef2f2;border:1px solid #fecaca;padding:10px;border-radius:10px;font-weight:bold}
-input{padding:12px;width:68%;border-radius:10px;border:2px solid #a084ff;margin:10px;outline:none}
-button{background:#5a189a;color:#fff;padding:12px 25px;border:none;border-radius:10px;font-weight:bold;cursor:pointer}
-#res{margin-top:20px;padding:18px;background:#f8f0ff;border-radius:12px;min-height:80px;text-align:left;line-height:1.6}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Segoe UI,Arial}
+body{background:#f0eef5;min-height:100vh;padding:20px 15px 90px;text-align:center}
+.top{max-width:620px;margin:0 auto 15px;background:#2d0a4e;color:#fff;padding:12px 18px;border-radius:12px;display:flex;justify-content:space-between;align-items:center}
+.top a{color:#e0aaff;text-decoration:none;font-size:12px;font-weight:bold}
+.badge-top{background:#dcfce7;color:#166534;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800}
+.box{max-width:620px;margin:0 auto;background:#fff;padding:28px 22px;border-radius:20px;box-shadow:0 15px 40px rgba(0,0,0,.15)}
+input{padding:13px;width:100%;max-width:380px;border-radius:10px;border:2px solid #a084ff;margin:10px 0;outline:none;font-size:15px;text-align:center}
+button{background:#5a189a;color:#fff;padding:13px 25px;border:none;border-radius:10px;font-weight:bold;cursor:pointer;font-size:14px}
+button:hover{filter:brightness(1.1)}
+.btn-verde{background:#25D366}
+#res{margin-top:20px;text-align:left}
+.carnet{border-radius:18px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.15);background:#fff;border:1px solid #eee}
+.carnet-head{padding:14px 18px;color:#fff;display:flex;justify-content:space-between;align-items:center}
+.carnet-head.olivos{background:linear-gradient(135deg,#1a5c3a,#2d6a4f)}
+.carnet-head.recordar{background:linear-gradient(135deg,#7b2cbf,#9d4edd)}
+.carnet-body{padding:18px;display:flex;gap:15px}
+.foto{width:85px;height:105px;background:#f0f0f0;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:28px;color:#999;border:2px dashed #ccc;flex-shrink:0}
+.foto small{font-size:9px}
+.datos{flex:1;min-width:0}
+.datos h3{font-size:19px;color:#111;line-height:1.2;word-break:break-word}
+.datos p{font-size:13px;color:#555;margin:3px 0}
+.qr-box{text-align:center;flex-shrink:0}
+.qr-box img{width:95px;height:95px;border:2px solid #eee;border-radius:10px;background:#fff;padding:4px}
+.qr-box small{font-size:9px;color:#888;display:block;max-width:100px;word-break:break-all}
+.estado-pill{display:inline-block;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:800;color:#fff;margin:6px 0}
+.al-dia{background:#16a34a}.por-vencer{background:#ff9f1c}.vencido{background:#e71d36}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.info-item{background:#f8f0ff;padding:10px;border-radius:10px;font-size:12px}
+.info-item b{display:block;color:#5a189a;font-size:11px}
+.beneficiarios{margin-top:14px;background:#fafafa;border-radius:12px;padding:12px}
+.beneficiario{padding:8px 0;border-bottom:1px solid #eee;font-size:13px;display:flex;justify-content:space-between;gap:8px}
+.beneficiario:last-child{border-bottom:none}
+.sello{text-align:center;margin-top:12px;padding:10px;border:2px dashed #16a34a;border-radius:10px;color:#166534;font-weight:800;font-size:13px;background:#f0fdf4}
+.sello.vencido{border-color:#e71d36;color:#991b1b;background:#fef2f2}
+.acciones{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:14px}
+.wa-float{position:fixed;bottom:20px;right:20px;background:#25D366;color:#fff;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;text-decoration:none;box-shadow:0 10px 25px rgba(0,0,0,.3);z-index:999}
+@media(max-width:520px){.carnet-body{flex-direction:column}.qr-box{margin:0 auto}.info-grid{grid-template-columns:1fr}}
 </style>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -20,35 +49,96 @@ const app=initializeApp(firebaseConfig); const db=getFirestore(app);
 function getCedula(obj){ return String(obj.cedula || obj.doc || "").trim(); }
 function getTitular(obj){ return String(obj.titular || obj.cedulaTitular || obj.afiliadoId || "").trim(); }
 function getNombre(o){ return o.nombre || o.Nombre || "Sin nombre"; }
+function getEstado(titular, pagos){
+  let misPagos = pagos.filter(p=>p.cedula===getCedula(titular)).sort((a,b)=>new Date(b.fecha)-new Date(a.fecha));
+  let ultima = misPagos.length ? new Date(misPagos[0].fecha) : new Date(titular.fecha || Date.now());
+  let vence = new Date(ultima); vence.setDate(vence.getDate()+30);
+  let diff = Math.ceil((vence - new Date())/86400000);
+  if(diff < -30) return {texto:'SUSPENDIDO', clase:'vencido', msg:'SUSPENDIDO - Más de 30 días sin pago'};
+  if(diff < 0) return {texto:'VENCIDO', clase:'vencido', msg:'VENCIDO - Paga para reactivar tu cobertura'};
+  if(diff <= 5) return {texto:'POR VENCER - '+diff+' días', clase:'por-vencer', msg:'POR VENCER - Te quedan '+diff+' días'};
+  return {texto:'AL DÍA', clase:'al-dia', msg:'AL DÍA - Cobertura activa'};
+}
+function qrUrl(texto){ return 'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data='+encodeURIComponent(texto); }
 async function buscar(cedParam){
  let ced=String(cedParam || document.getElementById('cedInput').value).trim(); if(!ced) return alert('Pon cédula');
- document.getElementById('ced').innerText=ced; document.getElementById('res').innerHTML='🔍 Buscando...';
+ document.getElementById('ced').innerText=ced; document.getElementById('res').innerHTML='🔍 Verificando en Firebase...';
  try{
    const afiliados=(await getDocs(collection(db,"afiliados"))).docs.map(d=>({id:d.id,...d.data()}));
    const beneficiarios=(await getDocs(collection(db,"beneficiarios"))).docs.map(d=>({id:d.id,...d.data()}));
+   let pagos=[]; try{ pagos=(await getDocs(collection(db,"pagos"))).docs.map(d=>d.data()); }catch(e){}
    let titular=afiliados.find(a=>getCedula(a)===ced);
    if(titular){
      let bens=beneficiarios.filter(b=>getTitular(b)===getCedula(titular) || b.afiliadoId===titular.id);
-     document.getElementById('res').innerHTML=`<div class=ok>✅ AFILIACIÓN VIGENTE - TITULAR</div><br><b>🌺 ${getNombre(titular)}</b><br>CC: ${getCedula(titular)}<br>Plan: ${titular.plan||''}<br><br><b>Grupo (${bens.length}):</b><br>${bens.map(x=>`- ${getNombre(x)} (${x.parentesco||''})`).join('<br>')||'Solo titular'}`;
+     let red = titular.funeraria || 'LOS OLIVOS';
+     let isOlivos = red==='LOS OLIVOS';
+     let estado = getEstado(titular, pagos);
+     let ultimoPago = pagos.filter(p=>p.cedula===getCedula(titular)).sort((a,b)=>new Date(b.fecha)-new Date(a.fecha))[0];
+     let linkVerif = location.origin + location.pathname + '?cedula=' + getCedula(titular);
+     document.getElementById('res').innerHTML=`
+       <div class="carnet">
+         <div class="carnet-head ${isOlivos?'olivos':'recordar'}">
+           <div><b style="font-size:17px">🌺 LAS ORQUIDEAS</b><br><small style="opacity:.8">FUNERARIA • CALI • 24H</small></div>
+           <div style="text-align:right"><b>${isOlivos?'🌿 LOS OLIVOS':'🕊️ GRUPO RECORDAR'}</b><br><small>ORQ-${getCedula(titular)}</small></div>
+         </div>
+         <div class="carnet-body">
+           <div class="foto">👤<small>FOTO<br>3x4</small></div>
+           <div class="datos">
+             <small style="color:#888;font-weight:bold">TITULAR</small>
+             <h3>${getNombre(titular)}</h3>
+             <span class="estado-pill ${estado.clase}">${estado.texto}</span>
+             <p><b>CC:</b> ${getCedula(titular)}</p>
+             <p><b>Plan:</b> ${titular.plan||'-'} | <b>RED:</b> ${red}</p>
+             <p><b>Tel:</b> ${titular.tel||'-'}</p>
+           </div>
+           <div class="qr-box"><img src="${qrUrl(linkVerif)}"><small>Escanea para verificar</small></div>
+         </div>
+         <div style="padding:0 18px 14px">
+           <div class="info-grid">
+             <div class="info-item"><b>AFILIADO DESDE</b>${titular.fecha||'-'}</div>
+             <div class="info-item"><b>ÚLTIMO PAGO</b>${ultimoPago ? ultimoPago.mes + ' • $' + ultimoPago.valor.toLocaleString() : 'Sin pagos'}</div>
+             <div class="info-item"><b>ASESOR</b>${titular.asesor||'-'}</div>
+             <div class="info-item"><b>BENEFICIARIOS</b>${bens.length} personas</div>
+           </div>
+           <div class="beneficiarios"><b style="color:#5a189a">👨‍👩‍👧 Grupo Familiar</b>
+             ${bens.length ? bens.map(x=>`<div class="beneficiario"><span>${getNombre(x)}</span><span><b>${x.tipoDoc||'CC'} ${getCedula(x)}</b> • ${x.parentesco||''}</span></div>`).join('') : '<div style="font-size:13px;color:#888;margin-top:6px">Solo titular</div>'}
+           </div>
+           <div class="sello ${estado.clase==='vencido'?'vencido':''}">${estado.clase==='vencido' ? '❌ ' : '✅ '} ${estado.msg}<br><small style="font-weight:normal">Verificado el ${new Date().toLocaleDateString()} • Grupo Las Orquídeas</small></div>
+         </div>
+       </div>
+       <div class="acciones">
+         <a href="https://wa.me/573158297501?text=Hola,%20soy%20${encodeURIComponent(getNombre(titular))}%20CC%20${getCedula(titular)},%20quiero%20pagar%20mi%20mensualidad" target="_blank"><button class="btn-verde">💬 Pagar / Ayuda</button></a>
+       </div>`;
      return;
    }
    let ben=beneficiarios.find(b=>getCedula(b)===ced);
    if(ben){
      let titCed=getTitular(ben); let tit=afiliados.find(a=>getCedula(a)===titCed || a.id===ben.afiliadoId);
-     document.getElementById('res').innerHTML=`<div class=ok>✅ BENEFICIARIO VIGENTE</div><br><b>${getNombre(ben)}</b><br>CC: ${getCedula(ben)}<br><br><b>Titular:</b> ${tit?getNombre(tit):titCed}`;
+     let red = tit ? (tit.funeraria||'LOS OLIVOS') : 'LOS OLIVOS';
+     let estado = tit ? getEstado(tit, pagos) : {texto:'VIGENTE', clase:'al-dia', msg:'BENEFICIARIO VIGENTE'};
+     document.getElementById('res').innerHTML=`
+       <div class="carnet">
+         <div class="carnet-head ${red==='LOS OLIVOS'?'olivos':'recordar'}"><b>🌺 LAS ORQUIDEAS - BENEFICIARIO</b><b>${red}</b></div>
+         <div class="carnet-body"><div class="foto">👤<small>FOTO</small></div><div class="datos"><small>BENEFICIARIO</small><h3>${getNombre(ben)}</h3><span class="estado-pill ${estado.clase}">${estado.texto}</span><p><b>${ben.tipoDoc||'CC'}:</b> ${getCedula(ben)} | <b>${ben.parentesco||''}</b></p><p><b>Titular:</b> ${tit?getNombre(tit):titCed}</p><p><b>Plan:</b> ${tit?tit.plan:'-'}</p></div></div>
+         <div class="sello">✅ ${estado.msg}</div>
+       </div>
+       <div class="acciones"><a href="index.html"><button>🏠 Inicio</button></a></div>`;
      return;
    }
-   document.getElementById('res').innerHTML=`<div class=bad>❌ NO REGISTRADA</div><br>CC ${ced} no está.`;
- }catch(e){document.getElementById('res').innerText='Error Firestore (revisa reglas): '+e.message}
+   document.getElementById('res').innerHTML=`<div style="background:#fef2f2;border:1px solid #fecaca;padding:14px;border-radius:12px;text-align:center"><b style="color:#991b1b">❌ NO REGISTRADA</b><br>CC ${ced} no está afiliada.<br><br><a href="index.html#formAfiliacion"><button class="btn-verde">📝 Afiliarme Ahora</button></a></div>`;
+ }catch(e){document.getElementById('res').innerText='Error Firestore: '+e.message}
 }
 window.buscar=buscar;
 window.onload=()=>{ let c=new URLSearchParams(location.search).get('cedula'); if(c){document.getElementById('cedInput').value=c; buscar(c);} };
 </script></head><body>
-<div class="top"><div>🌸 LAS ORQUÍDEAS</div><div class="badge">✔ Verificada</div></div>
-<div class="box"><h2>🌺 Verificación</h2>
+<div class="top"><div>🌺 LAS ORQUÍDEAS</div><div><a href="index.html">🏠 Inicio</a> &nbsp; <span class="badge-top">✔ Verificada</span></div></div>
+<div class="box"><h2 style="color:#5a189a">🌺 Verificación de Afiliación</h2>
+<p style="color:#666;font-size:13px;margin:8px 0">Escanea tu QR o escribe tu cédula para ver tu carnet digital</p>
 <p>Cédula: <b id="ced">-</b></p>
-<input id="cedInput" placeholder="Cédula"><br>
+<input id="cedInput" placeholder="Escribe tu cédula" inputmode="numeric"><br>
 <button onclick="buscar()">VERIFICAR ✔</button>
-<div id="res">Ingresa cédula</div>
-<br><a href="index.html" style="color:#5a189a">← Inicio</a>
-</div></body></html>
+<div id="res">Ingresa tu cédula para ver tu carnet</div>
+<br><a href="index.html" style="color:#5a189a">← Volver al Inicio</a> | <a href="https://wa.me/573158297501?text=Hola,%20tengo%20duda%20con%20mi%20verificación" target="_blank" style="color:#25D366">💬 Ayuda por WhatsApp</a>
+</div>
+<a class="wa-float" href="https://wa.me/573158297501?text=Hola,%20tengo%20duda%20con%20mi%20verificación" target="_blank">💬</a>
+</body></html>
