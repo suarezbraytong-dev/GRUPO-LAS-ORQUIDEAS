@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marcador - Las Orquídeas</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;background:#2d1b4e;margin:0;color:#2d1b4e}
+.container{max-width:650px;margin:auto;background:#fff;padding:18px;min-height:100vh}
+h1{color:#6c3483;text-align:center}.reloj{font-size:48px;font-weight:bold;text-align:center;color:#6c3483}
+.fecha{text-align:center;color:#666;margin-bottom:16px}
+input{width:100%;padding:15px;margin:6px 0;border:2px solid #c9a9e0;border-radius:10px;font-size:20px;text-align:center}
+button{width:100%;background:#6c3483;color:#fff;border:none;padding:17px;border-radius:12px;font-weight:bold;cursor:pointer;margin:6px 0;font-size:18px}
+.verde{background:#00b894}.rojo{background:#e71d36}.naranja{background:#ff9f1c}.gris{background:#636e72}
+.card{background:#faf5ff;padding:16px;border-radius:14px;margin:12px 0;border-left:6px solid #6c3483}
+.foto{width:140px;height:140px;object-fit:cover;border-radius:50%;display:block;margin:auto;border:4px solid #6c3483}
+.alerta{background:#ffeaa7;padding:14px;border-radius:10px;margin:10px 0;font-weight:bold}
+.peligro{background:#ff7675;color:#fff;padding:14px;border-radius:10px;margin:10px 0;font-weight:bold;text-align:center}
+.ok{background:#55efc4;padding:14px;border-radius:10px;margin:10px 0;font-weight:bold;text-align:center}
+.oculto{display:none}video{width:100%;border-radius:14px;background:#000}
+label.check{display:flex;gap:10px;align-items:center;background:#fff3cd;padding:12px;border-radius:10px}
+label.check input{width:auto;transform:scale(1.5)}
+</style></head><body><div class="container">
+<h1>⚰️🌺 Las Orquídeas</h1>
+<div class="reloj" id="reloj">--:--:--</div>
+<div class="fecha" id="fechaHoy"></div>
+
+<div class="card">
+<label><b>Tu código</b></label>
+<input id="codigo" placeholder="Ej: 001" inputmode="numeric" autocomplete="off">
+<label><b>Tu PIN personal (4 números)</b></label>
+<input id="pin" type="password" placeholder="••••" inputmode="numeric" maxlength="4" autocomplete="off">
+<button onclick="identificarse()">👤 Soy yo, continuar</button>
+<small>Primera vez: tu PIN son los últimos 4 números de tu cédula.</small>
+<div id="infoTrabajador"></div>
+</div>
+
+<div id="zonaMarcar" class="oculto">
+<video id="camara" autoplay playsinline class="oculto"></video>
+<canvas id="lienzo" class="oculto"></canvas>
+<img id="fotoTomada" class="foto oculto">
+<button class="gris" onclick="abrirCamara()">📸 Abrir cámara</button>
+<button class="naranja oculto" id="btnFoto" onclick="tomarFoto()">📷 Tomar foto</button>
+
+<div id="avisoTardanza"></div>
+<div id="miMarcacion"></div>
+
+<button class="verde" id="btnEntrada" onclick="marcar('ENTRADA')">✅ MARCAR ENTRADA</button>
+<button class="rojo" id="btnSalida" onclick="marcar('SALIDA')">🏁 MARCAR SALIDA</button>
+<button class="naranja" onclick="zonaOlvido.classList.toggle('oculto');olvidoFecha.value=hoy()">😬 Olvidé marcar salida</button>
+
+<div id="zonaOlvido" class="card oculto">
+<h3>Solicitar salida olvidada</h3>
+<label>Fecha en que entraste</label><input type="date" id="olvidoFecha" style="font-size:16px">
+<label>Hora en que saliste</label><input type="time" id="olvidoHora" style="font-size:16px">
+<input id="olvidoMotivo" placeholder="Motivo" style="font-size:15px;text-align:left">
+<button class="verde" onclick="solicitarOlvido()">Enviar al jefe</button>
+</div>
+<button class="gris" onclick="limpiar()">↩️ No soy yo / Salir</button>
+</div>
+<div id="mensaje"></div>
+</div>
+
+<script>
+let DB=JSON.parse(localStorage.getItem('NOMINA_ORQ_V2')||'null')||{};
+DB.trabajadores=DB.trabajadores||[];DB.horarios=DB.horarios||{};DB.horariosFecha=DB.horariosFecha||{};
+DB.marcaciones=DB.marcaciones||[];DB.olvidos=DB.olvidos||[];
+DB.configMarcador=DB.configMarcador||{gracia:5,fotoObligatoria:false};
+let trabajadorActual=null,fotoActual='',stream=null,aceptoTardanza=false;
+
+function save(){localStorage.setItem('NOMINA_ORQ_V2',JSON.stringify(DB))}
+function hoy(){return new Date().toISOString().split('T')[0]}
+function ayer(){let f=new Date();f.setDate(f.getDate()-1);return f.toISOString().split('T')[0]}
+function horaAhora(){return new Date().toTimeString().slice(0,5)}
+function horaNum(h){return +h.split(':')[0]+(+h.split(':')[1])/60}
+setInterval(()=>{let a=new Date();reloj.innerText=a.toLocaleTimeString('es-CO');
+fechaHoy.innerText=a.toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})},1000);
+
+function pinEsperado(t){
+ if(t.pin)return String(t.pin);
+ let cedula=String(t.cedula||'').replace(/\D/g,'');
+ return cedula.length>=4?cedula.slice(-4):'1234';
+}
+function horarioDe(cod,fecha){
+ return (DB.horariosFecha[cod]||{})[fecha]||
+        (DB.horarios[cod]||{})[new Date(fecha+'T12:00').getDay()];
+}
+// Marcación abierta: entró hoy o ayer (turno noche) y no ha salido
+function marcacionAbierta(cod){
+ return DB.marcaciones.find(m=>m.codigo===cod&&m.entrada&&!m.salida&&
+        (m.fecha===hoy()||m.fecha===ayer()));
+}
+function marcacionHoy(cod){
+ return DB.marcaciones.find(m=>m.codigo===cod&&m.fecha===hoy());
+}
+function identificarse(){
+ let cod=codigo.value.trim();
+ let t=DB.trabajadores.find(x=>String(x.codigo)===cod&&x.activo!==false);
+ if(!t){infoTrabajador.innerHTML='<div class="peligro">Código no encontrado</div>';return}
+ if(pin.value.trim()!==pinEsperado(t)){
+  infoTrabajador.innerHTML='<div class="peligro">PIN incorrecto</div>';return;
+ }
+ trabajadorActual=t;aceptoTardanza=false;fotoActual='';
+ let abierta=marcacionAbierta(cod);
+ let fechaTurno=abierta?abierta.fecha:hoy();
+ let h=horarioDe(cod,fechaTurno);
+ infoTrabajador.innerHTML=(t.foto?`<img class="foto" src="${t.foto}">`:'')+
+ `<h2 style="text-align:center">Hola, ${t.nombre}</h2>
+ <p style="text-align:center">Turno: <b>${h?(h.estado!=='TRABAJA'?h.estado:h.entrada+' - '+h.salida):'Sin turno asignado'}</b>
+ ${abierta&&abierta.fecha===ayer()?'<br>🌙 Turno noche de ayer, pendiente tu salida':''}</p>`;
+ zonaMarcar.classList.remove('oculto');
+ revisarTardanza();renderMiMarcacion();
+}
+function minutosTarde(){
+ if(!trabajadorActual||marcacionAbierta(trabajadorActual.codigo))return 0;
+ let h=horarioDe(trabajadorActual.codigo,hoy());
+ if(!h||h.estado!=='TRABAJA')return 0;
+ let diff=Math.round((horaNum(horaAhora())-horaNum(h.entrada))*60);
+ return diff>(DB.configMarcador.gracia||5)?diff:0;
+}
+function revisarTardanza(){
+ let tarde=minutosTarde();
+ avisoTardanza.innerHTML=tarde>0?
+ `<div class="peligro">⏰ LLEGASTE ${tarde} MINUTOS TARDE</div>
+  <label class="check"><input type="checkbox" onchange="aceptoTardanza=this.checked">
+  Confirmo que vi que llegué ${tarde} minutos tarde</label>`:'';
+}
+function renderMiMarcacion(){
+ let abierta=marcacionAbierta(trabajadorActual.codigo);
+ let m=abierta||marcacionHoy(trabajadorActual.codigo);
+ miMarcacion.innerHTML=m?`<div class="ok">Entrada: ${m.fecha} ${m.entrada||'-'}<br>
+ Salida: ${m.salida||'pendiente'}${m.minutosTarde?'<br>Tardanza: '+m.minutosTarde+' min':''}</div>`
+ :'<div class="alerta">Todavía no has marcado</div>';
+ btnEntrada.disabled=!!abierta||!!(marcacionHoy(trabajadorActual.codigo)?.entrada);
+ btnEntrada.style.opacity=btnEntrada.disabled?.4:1;
+ btnSalida.disabled=!abierta;
+ btnSalida.style.opacity=btnSalida.disabled?.4:1;
+}
+async function abrirCamara(){
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+ camara.srcObject=stream;camara.classList.remove('oculto');btnFoto.classList.remove('oculto');
+ }catch(e){alert('No se pudo abrir la cámara. Revisa el permiso.')}
+}
+function tomarFoto(){
+ lienzo.width=320;lienzo.height=320;
+ lienzo.getContext('2d').drawImage(camara,0,0,320,320);
+ fotoActual=lienzo.toDataURL('image/jpeg',.7);
+ fotoTomada.src=fotoActual;fotoTomada.classList.remove('oculto');
+ camara.classList.add('oculto');btnFoto.classList.add('oculto');
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+}
+function marcar(tipo){
+ if(!trabajadorActual)return;
+ if(DB.configMarcador.fotoObligatoria&&!fotoActual)
+  return alert('📸 Primero tómate la foto');
+ let cod=trabajadorActual.codigo;
+
+ if(tipo==='ENTRADA'){
+  if(marcacionAbierta(cod))return alert('Ya tienes una entrada sin salida. Marca salida primero.');
+  let tarde=minutosTarde();
+  if(tarde>0&&!aceptoTardanza)
+   return alert('Confirma que llegaste '+tarde+' minutos tarde');
+  let h=horarioDe(cod,hoy());
+  if(h&&h.estado!=='TRABAJA')
+   return alert('Hoy estás en '+h.estado+', no puedes marcar entrada');
+  let m=marcacionHoy(cod);
+  if(m&&m.entrada)return alert('Ya marcaste entrada hoy '+m.entrada);
+  if(!m){m={id:Date.now(),codigo:cod,nombre:trabajadorActual.nombre,fecha:hoy()};DB.marcaciones.push(m)}
+  m.entrada=horaAhora();m.entradaHora=m.entrada;
+  m.turnoEntrada=h?h.entrada:'';m.turnoSalida=h?h.salida:'';
+  m.minutosTarde=tarde;m.fotoEntrada=fotoActual;
+  mensaje.innerHTML=`<div class="ok">✅ Entrada ${m.entrada}${tarde?' - '+tarde+' min tarde':''}</div>`;
+ }else{
+  let m=marcacionAbierta(cod);
+  if(!m)return alert('No tienes entrada pendiente de salida');
+  m.salida=horaAhora();m.salidaHora=m.salida;
+  m.fechaSalida=hoy();m.fotoSalida=fotoActual;
+  let horas=horaNum(m.salida)-horaNum(m.entrada);
+  if(m.fechaSalida!==m.fecha||horas<0)horas+=24;
+  mensaje.innerHTML=`<div class="ok">🏁 Salida ${m.salida}<br>Trabajaste ${horas.toFixed(2)} horas</div>`;
+ }
+ save();
+ setTimeout(limpiar,4000);
+}
+function solicitarOlvido(){
+ if(!olvidoFecha.value||!olvidoHora.value)return alert('Fecha y hora obligatorias');
+ DB.olvidos.unshift({id:Date.now(),codigo:trabajadorActual.codigo,nombre:trabajadorActual.nombre,
+ fecha:olvidoFecha.value,hora:olvidoHora.value,motivo:olvidoMotivo.value,estado:'PENDIENTE'});
+ save();zonaOlvido.classList.add('oculto');
+ mensaje.innerHTML='<div class="ok">Solicitud enviada al jefe. Él la aprueba desde nómina.</div>';
+ setTimeout(limpiar,4000);
+}
+function limpiar(){
+ trabajadorActual=null;fotoActual='';aceptoTardanza=false;
+ codigo.value='';pin.value='';infoTrabajador.innerHTML='';
+ avisoTardanza.innerHTML='';miMarcacion.innerHTML='';mensaje.innerHTML='';
+ fotoTomada.classList.add('oculto');zonaMarcar.classList.add('oculto');
+ if(stream)stream.getTracks().forEach(t=>t.stop());
+}
+save();
+</script></body></html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Horarios PRO - Las Orquídeas</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;background:#f3efff;margin:0;color:#2d1b4e}
+.container{max-width:1250px;margin:auto;background:#fff;padding:16px;min-height:100vh}h1{color:#6c3483}
+input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #c9a9e0;border-radius:8px}
+button{background:#6c3483;color:#fff;border:none;padding:10px 12px;border-radius:8px;font-weight:bold;cursor:pointer;margin:3px}
+.verde{background:#00b894}.rojo{background:#e71d36}.naranja{background:#ff9f1c}.wa{background:#25D366}.gris{background:#636e72}
+#menu{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tab{background:#e8d5f5;color:#2d1b4e}.tab.activo{background:#6c3483;color:#fff}
+@media(max-width:700px){#menu{display:none;flex-direction:column}#menu.abierto{display:flex}#menu .tab{width:100%;text-align:left}}
+.modulo{display:none}.modulo.activo{display:block}.card{background:#faf5ff;padding:14px;border-radius:12px;margin:10px 0;border-left:5px solid #6c3483}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #ddd;padding:7px;text-align:center}th{background:#6c3483;color:#fff}
+.codigo{font-weight:bold;color:#6c3483}.manana{background:#ffeaa7}.tarde{background:#fab1a0}.noche{background:#2d3436;color:#fff}
+.descanso{background:#dfe6e9}.vacaciones{background:#81ecec}.incapacidad{background:#ff7675;color:#fff}.festivo{background:#e71d36!important;color:#fff}
+.alerta{background:#ffeaa7;padding:12px;border-radius:8px;margin:8px 0}.peligro{background:#ff7675;color:#fff;padding:12px;border-radius:8px;margin:8px 0;font-weight:bold}
+label.check{display:flex;gap:8px;align-items:center;background:#fff;padding:9px;border-radius:8px;margin:5px 0}label.check input{width:auto}
+</style></head><body><div class="container">
+<div style="display:flex;gap:10px;align-items:center"><button onclick="menu.classList.toggle('abierto')" style="font-size:22px">☰</button>
+<div><h1>🕐 Horarios PRO Las Orquídeas</h1><small>Conectado con marcador y nómina</small></div></div>
+
+<div id="menu">
+<button class="tab activo" onclick="tab(0,this)">📅 Semana</button>
+<button class="tab" onclick="tab(1,this)">👥 Asignar</button>
+<button class="tab" onclick="tab(2,this)">🔄 Rotativos</button>
+<button class="tab" onclick="tab(3,this)">🔁 Cambio turno</button>
+<button class="tab" onclick="tab(4,this)">📊 Cobertura/Costo</button>
+<button class="tab" onclick="tab(5,this)">🗓️ Mes</button>
+<button class="tab" onclick="tab(6,this)">🚫 Disponibilidad</button>
+<button class="tab" onclick="tab(7,this)">📌 Novedad</button>
+<button class="tab" onclick="tab(8,this)">🧾 Historial</button>
+<button class="tab" onclick="imprimirCartelera()">🖨️ Cartelera</button>
+</div>
+<div id="alertasHorario"></div>
+
+<div id="m0" class="modulo activo">
+<button class="gris" onclick="moverSemana(-1)">◀ Anterior</button><b id="tituloSemana"></b>
+<button class="gris" onclick="moverSemana(1)">Siguiente ▶</button>
+<button onclick="semanaOffset=0;renderTodo()">Hoy</button>
+<div id="tablaSemana" style="overflow-x:auto;margin-top:10px"></div></div>
+
+<div id="m1" class="modulo"><h2>Asignar a varios</h2>
+<div class="card"><div id="listaChecks"></div><div class="grid">
+<div><select id="a_dia"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option><option value="TODOS">Todos</option><option value="LUN_VIE">Lun-Vie</option><option value="LUN_SAB">Lun-Sáb</option></select>
+<select id="a_turno" onchange="ponerHoras()"><option value="MANANA">🌅 Mañana 06-14</option><option value="OFICINA" selected>🏢 Oficina 08-17</option><option value="TARDE">🌇 Tarde 14-22</option><option value="NOCHE">🌙 Noche 22-06</option><option value="PERSONALIZADO">Personalizado</option><option value="DESCANSO">Descanso</option><option value="VACACIONES">Vacaciones</option><option value="INCAPACIDAD">Incapacidad</option></select></div>
+<div><label>Entrada</label><input type="time" id="a_entrada" value="08:00"><label>Salida</label><input type="time" id="a_salida" value="17:00"></div></div>
+<button class="verde" onclick="asignarVarios()">💾 Guardar</button></div>
+<div class="card"><h3>Copiar semana</h3><select id="copia_de"></select><select id="copia_a"></select>
+<button onclick="copiarSemana()">📋 Copiar</button><button class="wa" onclick="waTodos()">📲 WhatsApp todos</button></div></div>
+
+<div id="m2" class="modulo"><h2>Turnos rotativos</h2>
+<div class="card"><select id="r_trab"></select>
+<select id="r_tipo"><option value="MANANA_TARDE">Mañana / Tarde</option><option value="MANANA_TARDE_NOCHE">Mañana / Tarde / Noche</option><option value="DIA_NOCHE">Día / Noche</option><option value="OFICINA_SABADO">Oficina + sábado</option></select>
+<select id="r_inicio"><option value="MANANA">Empieza mañana</option><option value="TARDE">Empieza tarde</option><option value="NOCHE">Empieza noche</option><option value="OFICINA">Empieza oficina</option></select>
+<button class="verde" onclick="guardarRotativo()">Guardar rotativo</button>
+<button class="naranja" onclick="aplicarRotativos()">🔄 Aplicar esta semana</button></div>
+<div id="listaRotativos"></div></div>
+
+<div id="m3" class="modulo"><h2>Cambio de turno</h2>
+<div class="card"><label>Pide</label><select id="c_de"></select><label>Cubre</label><select id="c_a"></select>
+<select id="c_dia"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
+<input id="c_motivo" placeholder="Motivo"><button class="naranja" onclick="pedirCambio()">Solicitar</button></div>
+<div id="listaCambios"></div></div>
+
+<div id="m4" class="modulo"><h2>Cobertura por hora y costo previsto</h2>
+<div class="card"><label>Día a revisar</label>
+<select id="cob_dia" onchange="renderCobertura()"><option value="1">Lunes</option><option value="2">Martes</option><option value="3">Miércoles</option><option value="4">Jueves</option><option value="5">Viernes</option><option value="6">Sábado</option><option value="0">Domingo</option></select>
+<div id="tablaCobertura" style="overflow-x:auto"></div></div>
+<div class="card" id="costoSemana"></div></div>
+
+<div id="m5" class="modulo"><h2>Vista del mes</h2>
+<input type="month" id="mesVista" onchange="renderMes()">
+<div id="tablaMes" style="overflow-x:auto"></div></div>
+
+<div id="m6" class="modulo"><h2>Disponibilidad</h2>
+<div class="card"><select id="d_trab"></select><div id="diasNoPuede"></div>
+<button class="verde" onclick="guardarDisponibilidad()">Guardar</button></div>
+<div id="listaDisponibilidad"></div></div>
+
+<div id="m7" class="modulo"><h2>Novedad por fecha</h2>
+<div class="card"><select id="f_trab"></select><div class="grid">
+<div><label>Fecha</label><input type="date" id="f_fecha">
+<select id="f_estado"><option value="TRABAJA">Trabaja</option><option value="DESCANSO">Descanso</option><option value="VACACIONES">Vacaciones</option><option value="INCAPACIDAD">Incapacidad</option></select></div>
+<div><label>Entrada</label><input type="time" id="f_entrada" value="08:00"><label>Salida</label><input type="time" id="f_salida" value="17:00"></div></div>
+<button class="verde" onclick="guardarFecha()">Guardar</button></div><div id="listaFechas"></div></div>
+
+<div id="m8" class="modulo"><h2>Historial</h2><div id="listaHistorial"></div></div>
+</div>
+
+<script>
+let DB=JSON.parse(localStorage.getItem('NOMINA_ORQ_V2')||'null')||{};
+DB.trabajadores=DB.trabajadores||[];DB.horarios=DB.horarios||{};DB.horariosFecha=DB.horariosFecha||{};
+DB.rotativos=DB.rotativos||{};DB.cambiosTurno=DB.cambiosTurno||[];DB.disponibilidad=DB.disponibilidad||{};DB.historialHorarios=DB.historialHorarios||[];
+DB.trabajadores.forEach(t=>{if(t.activo===undefined)t.activo=true});
+const DIAS=['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'],ORDEN=[1,2,3,4,5,6,0];
+const FESTIVOS={'2026-01-01':'Año Nuevo','2026-01-12':'Reyes','2026-03-23':'San José','2026-04-02':'Jueves Santo','2026-04-03':'Viernes Santo','2026-05-01':'Trabajo','2026-05-18':'Ascensión','2026-06-08':'Corpus','2026-06-15':'Sagrado Corazón','2026-06-29':'San Pedro','2026-07-20':'Independencia','2026-08-07':'Boyacá','2026-08-17':'Asunción','2026-10-12':'Raza','2026-11-02':'Todos los Santos','2026-11-16':'Cartagena','2026-12-08':'Inmaculada','2026-12-25':'Navidad'};
+const TURNOS={MANANA:{entrada:'06:00',salida:'14:00',estado:'TRABAJA'},OFICINA:{entrada:'08:00',salida:'17:00',estado:'TRABAJA'},TARDE:{entrada:'14:00',salida:'22:00',estado:'TRABAJA'},NOCHE:{entrada:'22:00',salida:'06:00',estado:'TRABAJA'},DESCANSO:{entrada:'00:00',salida:'00:00',estado:'DESCANSO'},VACACIONES:{entrada:'00:00',salida:'00:00',estado:'VACACIONES'},INCAPACIDAD:{entrada:'00:00',salida:'00:00',estado:'INCAPACIDAD'}};
+let semanaOffset=0;
+function save(){localStorage.setItem('NOMINA_ORQ_V2',JSON.stringify(DB))}
+function historial(txt){DB.historialHorarios.unshift({fecha:new Date().toLocaleString('es-CO'),txt});DB.historialHorarios=DB.historialHorarios.slice(0,200)}
+function tab(i,b){document.querySelectorAll('.modulo').forEach((m,x)=>m.classList.toggle('activo',x===i));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('activo'));b.classList.add('activo');menu.classList.remove('abierto');renderTodo()}
+function activos(){return DB.trabajadores.filter(t=>t.activo)}
+function opciones(s){s.innerHTML='<option value="">Seleccione</option>'+activos().map(t=>`<option value="${t.codigo}">${t.codigo} - ${t.nombre}</option>`).join('')}
+function lunesSemana(){let h=new Date(),diff=h.getDay()===0?-6:1-h.getDay();let l=new Date(h);l.setDate(h.getDate()+diff+semanaOffset*7);l.setHours(0,0,0,0);return l}
+function fechaDeDia(d){let f=new Date(lunesSemana());f.setDate(f.getDate()+(d===0?6:d-1));return f}
+function fechaStr(f){return f.toISOString().split('T')[0]}
+function moverSemana(n){semanaOffset+=n;renderTodo()}
+function horarioEn(cod,dia){return (DB.horariosFecha[cod]||{})[fechaStr(fechaDeDia(dia))]||(DB.horarios[cod]||{})[dia]}
+function horarioFecha(cod,fecha){return (DB.horariosFecha[cod]||{})[fechaStr(fecha)]||(DB.horarios[cod]||{})[fecha.getDay()]}
+function texto(h){if(!h)return '-';return h.estado!=='TRABAJA'?h.estado:h.entrada+'-'+h.salida}
+function clase(h,fecha){if(FESTIVOS[fechaStr(fecha)]&&h&&h.estado==='TRABAJA')return 'festivo';
+if(!h)return '';if(h.estado==='DESCANSO')return 'descanso';if(h.estado==='VACACIONES')return 'vacaciones';
+if(h.estado==='INCAPACIDAD')return 'incapacidad';let hora=+h.entrada.split(':')[0];
+return hora>=19?'noche':hora<8?'manana':hora>=14?'tarde':''}
+function horaNum(h){return +h.split(':')[0]+(+h.split(':')[1])/60}
+function horasTurno(h){if(!h||h.estado!=='TRABAJA')return 0;let ini=horaNum(h.entrada),fin=horaNum(h.salida);if(fin<=ini)fin+=24;return fin-ini}
+function ponerHoras(){let t=TURNOS[a_turno.value];if(t){a_entrada.value=t.entrada;a_salida.value=t.salida}}
+function diasDe(v){return v==='TODOS'?[0,1,2,3,4,5,6]:v==='LUN_VIE'?[1,2,3,4,5]:v==='LUN_SAB'?[1,2,3,4,5,6]:[+v]}
+function asignarVarios(){
+ let marcados=[...document.querySelectorAll('.chkTrab:checked')].map(x=>x.value);
+ if(!marcados.length)return alert('Marca trabajadores');
+ let base=TURNOS[a_turno.value]||{estado:'TRABAJA'},bloqueados=[];
+ marcados.forEach(cod=>{DB.horarios[cod]=DB.horarios[cod]||{};
+  diasDe(a_dia.value).forEach(d=>{
+   let nov=(DB.horariosFecha[cod]||{})[fechaStr(fechaDeDia(d))];
+   if(nov&&['VACACIONES','INCAPACIDAD'].includes(nov.estado)&&base.estado==='TRABAJA'){bloqueados.push(cod+' '+DIAS[d]+' '+nov.estado);return}
+   if((DB.disponibilidad[cod]||[]).includes(d)&&base.estado==='TRABAJA'){bloqueados.push(cod+' no puede '+DIAS[d]);return}
+   DB.horarios[cod][d]={entrada:a_entrada.value,salida:a_salida.value,estado:base.estado,turno:a_turno.value};
+  });historial('Turno '+a_turno.value+' a '+cod)});
+ save();renderTodo();alert(bloqueados.length?'Con bloqueos:\n'+bloqueados.join('\n'):'Guardado');
+}
+function copiarSemana(){if(!copia_de.value||!copia_a.value||copia_de.value===copia_a.value)return alert('Elige dos distintos');
+DB.horarios[copia_a.value]=JSON.parse(JSON.stringify(DB.horarios[copia_de.value]||{}));
+historial('Copia '+copia_de.value+' -> '+copia_a.value);save();renderTodo();alert('Copiada')}
+function guardarRotativo(){if(!r_trab.value)return alert('Elige trabajador');
+DB.rotativos[r_trab.value]={tipo:r_tipo.value,inicio:r_inicio.value};save();aplicarRotativos()}
+function aplicarRotativos(){
+ let semana=Math.floor((lunesSemana()-new Date(lunesSemana().getFullYear(),0,1))/(7*86400000));
+ Object.entries(DB.rotativos).forEach(([cod,r])=>{DB.horarios[cod]=DB.horarios[cod]||{};
+  if(r.tipo==='OFICINA_SABADO'){
+   [1,2,3,4,5].forEach(d=>DB.horarios[cod][d]={...TURNOS.OFICINA,turno:'OFICINA'});
+   DB.horarios[cod][6]={...TURNOS.MANANA,turno:'MANANA'};DB.horarios[cod][0]={...TURNOS.DESCANSO,turno:'DESCANSO'};
+  }else{
+   let sec={MANANA_TARDE:['MANANA','TARDE'],MANANA_TARDE_NOCHE:['MANANA','TARDE','NOCHE'],DIA_NOCHE:['MANANA','NOCHE']}[r.tipo];
+   let turno=sec[(Math.max(0,sec.indexOf(r.inicio))+semana)%sec.length];
+   [1,2,3,4,5,6].forEach(d=>DB.horarios[cod][d]={...TURNOS[turno],turno});
+   DB.horarios[cod][0]={...TURNOS.DESCANSO,turno:'DESCANSO'};
+  }});
+ historial('Rotativos aplicados');save();renderTodo();alert('Rotación aplicada');
+}
+function revisarAlertas(){
+ let avisos=[];
+ ORDEN.forEach(d=>{let noche=activos().filter(t=>{let h=horarioEn(t.codigo,d);return h&&h.estado==='TRABAJA'&&horaNum(h.entrada)>=19});
+  if(activos().length&&!noche.length)avisos.push('🌙 '+DIAS[d]+' sin nadie de noche')});
+ activos().forEach(t=>{
+  let sin=ORDEN.filter(d=>!horarioEn(t.codigo,d));
+  if(sin.length)avisos.push('⚠️ '+t.codigo+' '+t.nombre+' sin turno: '+sin.map(d=>DIAS[d]).join(', '));
+  let dom=horarioEn(t.codigo,0),descansos=ORDEN.filter(d=>horarioEn(t.codigo,d)?.estado==='DESCANSO').length;
+  if(dom?.estado==='TRABAJA'&&!descansos)avisos.push('⛔ '+t.codigo+' trabaja domingo sin descanso compensatorio');
+  let horas=ORDEN.reduce((s,d)=>s+horasTurno(horarioEn(t.codigo,d)),0);
+  if(horas>48)avisos.push('⏰ '+t.codigo+' '+horas+'h esta semana');
+  // Días seguidos en la semana
+  let seguidos=0,maxSeguidos=0;
+  ORDEN.forEach(d=>{if(horarioEn(t.codigo,d)?.estado==='TRABAJA'){seguidos++;maxSeguidos=Math.max(maxSeguidos,seguidos)}else seguidos=0});
+  if(maxSeguidos>=7)avisos.push('⛔ '+t.codigo+' '+t.nombre+' lleva '+maxSeguidos+' días seguidos sin descansar');
+  // Descanso entre turnos
+  for(let i=0;i<ORDEN.length-1;i++){
+   let h1=horarioEn(t.codigo,ORDEN[i]),h2=horarioEn(t.codigo,ORDEN[i+1]);
+   if(h1?.estado==='TRABAJA'&&h2?.estado==='TRABAJA'){
+    let fin=horaNum(h1.salida);if(fin<=horaNum(h1.entrada))fin+=24;
+    let descanso=(24-fin)+horaNum(h2.entrada);
+    if(descanso<12)avisos.push('😴 '+t.codigo+' solo descansa '+descanso.toFixed(1)+'h entre '+DIAS[ORDEN[i]]+' y '+DIAS[ORDEN[i+1]]);
+   }
+  }
+ });
+ alertasHorario.innerHTML=avisos.length?avisos.map(a=>`<div class="${a.includes('⛔')||a.includes('sin nadie')?'peligro':'alerta'}">${a}</div>`).join('')
+  :'<div class="alerta">✅ Semana ok: noche cubierta, descansos y turnos completos</div>';
+}
+function renderSemana(){
+ tituloSemana.innerText='Semana '+lunesSemana().toLocaleDateString('es-CO')+' al '+fechaDeDia(0).toLocaleDateString('es-CO');
+ tablaSemana.innerHTML='<table><tr><th>Código</th><th>Trabajador</th>'+
+ ORDEN.map(d=>{let f=fechaDeDia(d);return `<th>${DIAS[d]}<br>${f.getDate()}/${f.getMonth()+1}${FESTIVOS[fechaStr(f)]?'<br>🎉':''}</th>`}).join('')+
+ '<th>Horas</th><th>Noches</th><th>Dom/Fest</th></tr>'+
+ activos().map(t=>{let horas=ORDEN.reduce((s,d)=>s+horasTurno(horarioEn(t.codigo,d)),0);
+  let noches=ORDEN.filter(d=>horarioEn(t.codigo,d)?.estado==='TRABAJA'&&horaNum(horarioEn(t.codigo,d).entrada)>=19).length;
+  let domFest=ORDEN.filter(d=>horarioEn(t.codigo,d)?.estado==='TRABAJA'&&(d===0||FESTIVOS[fechaStr(fechaDeDia(d))])).length;
+  return `<tr><td class="codigo">${t.codigo}</td><td style="text-align:left"><b>${t.nombre}</b></td>`+
+  ORDEN.map(d=>`<td class="${clase(horarioEn(t.codigo,d),fechaDeDia(d))}">${texto(horarioEn(t.codigo,d))}</td>`).join('')+
+  `<td><b>${horas}h</b></td><td>${noches}</td><td>${domFest}</td></tr>`}).join('')+'</table>';
+}
+function pedirCambio(){if(!c_de.value||!c_a.value||c_de.value===c_a.value)return alert('Elige dos distintos');
+DB.cambiosTurno.unshift({id:Date.now(),de:c_de.value,a:c_a.value,dia:+c_dia.value,motivo:c_motivo.value,estado:'PENDIENTE',fecha:new Date().toLocaleString('es-CO')});
+historial('Cambio solicitado '+c_de.value+' -> '+c_a.value);save();renderTodo();alert('Solicitado')}
+function aprobarCambio(id){let c=DB.cambiosTurno.find(x=>x.id===id);
+DB.horarios[c.de]=DB.horarios[c.de]||{};DB.horarios[c.a]=DB.horarios[c.a]||{};
+let temp=DB.horarios[c.de][c.dia];DB.horarios[c.de][c.dia]=DB.horarios[c.a][c.dia];DB.horarios[c.a][c.dia]=temp;
+c.estado='APROBADO';historial('Cambio aprobado '+c.de+' <-> '+c.a);save();renderTodo()}
+function rechazarCambio(id){DB.cambiosTurno.find(x=>x.id===id).estado='RECHAZADO';save();renderTodo()}
+function guardarDisponibilidad(){if(!d_trab.value)return alert('Elige trabajador');
+DB.disponibilidad[d_trab.value]=[...document.querySelectorAll('.chkNoPuede:checked')].map(x=>+x.value);
+save();renderTodo();alert('Guardada')}
+function guardarFecha(){if(!f_trab.value||!f_fecha.value)return alert('Elige trabajador/fecha');
+DB.horariosFecha[f_trab.value]=DB.horariosFecha[f_trab.value]||{};
+DB.horariosFecha[f_trab.value][f_fecha.value]={entrada:f_entrada.value,salida:f_salida.value,estado:f_estado.value,turno:'FECHA'};
+historial('Novedad '+f_trab.value+' '+f_fecha.value);save();renderTodo();alert('Guardada')}
+function enTurno(h,hora){if(!h||h.estado!=='TRABAJA')return false;
+let ini=horaNum(h.entrada),fin=horaNum(h.salida);if(fin<=ini)fin+=24;
+return (hora>=ini&&hora<fin)||(hora+24>=ini&&hora+24<fin)}
+function renderCobertura(){
+ let d=+cob_dia.value;
+ tablaCobertura.innerHTML='<table><tr><th>Hora</th>'+Array.from({length:24},(_,h)=>`<th>${h}</th>`).join('')+'</tr>'+
+ '<tr><td>Personas</td>'+Array.from({length:24},(_,hora)=>{
+  let n=activos().filter(t=>enTurno(horarioEn(t.codigo,d),hora)).length;
+  return `<td style="background:${n===0?'#ff7675':n===1?'#ffeaa7':'#55efc4'}"><b>${n}</b></td>`}).join('')+'</tr></table>'+
+ '<p><small>Rojo = funeraria sola a esa hora. Amarillo = 1 persona.</small></p>';
+ // Costo previsto semana
+ let total=0,detalle=activos().map(t=>{
+  let valorHora=(t.salario||1750905)/182,costo=0;
+  ORDEN.forEach(dia=>{let h=horarioEn(t.codigo,dia),horas=horasTurno(h);if(!horas)return;
+   costo+=horas*valorHora;
+   if(horaNum(h.entrada)>=19)costo+=horas*valorHora*0.35;
+   if(dia===0||FESTIVOS[fechaStr(fechaDeDia(dia))])costo+=horas*valorHora*0.90;
+  });total+=costo;
+  return `<p><b>${t.codigo} ${t.nombre}</b> costo previsto semana $${Math.round(costo).toLocaleString()}</p>`;
+ }).join('');
+ costoSemana.innerHTML='<h3>💰 Costo previsto de esta semana</h3>'+detalle+'<h3>Total aprox $${Math.round(total).toLocaleString()}</h3><small>Estimado con recargo nocturno y dominical, sin aportes ni prestaciones.</small>';
+}
+function renderMes(){
+ if(!mesVista.value)return;
+ let [ano,mes]=mesVista.value.split('-').map(Number);
+ let dias=new Date(ano,mes,0).getDate();
+ tablaMes.innerHTML='<table><tr><th>Código</th><th>Nombre</th>'+
+ Array.from({length:dias},(_,i)=>`<th>${i+1}</th>`).join('')+'</tr>'+
+ activos().map(t=>'<tr><td class="codigo">'+t.codigo+'</td><td style="text-align:left">'+t.nombre+'</td>'+
+ Array.from({length:dias},(_,i)=>{let f=new Date(ano,mes-1,i+1),h=horarioFecha(t.codigo,f);
+  return `<td class="${clase(h,f)}" title="${texto(h)}">${h?h.estado==='TRABAJA'?h.entrada.slice(0,2):h.estado.slice(0,1):'-'}</td>`}).join('')+'</tr>').join('')+'</table>'+
+ '<p><small>Número = hora de entrada. D descanso, V vacaciones, I incapacidad. Rojo festivo.</small></p>';
+}
+function imprimirCartelera(){let w=window.open('','_blank');
+w.document.write('<div style="font-family:Arial"><h2>⚰️🌺 Horarios Las Orquídeas</h2><p>'+tituloSemana.innerText+'</p>'+tablaSemana.innerHTML+
+'<style>table{width:100%;border-collapse:collapse;font-size:12px}th,td{border:1px solid #333;padding:6px;text-align:center}</style></div>');
+w.document.close();w.print()}
+function waTodos(){let msg='🕐 Horarios '+tituloSemana.innerText+'\n'+activos().map(t=>t.codigo+' '+t.nombre+': '+
+ORDEN.map(d=>DIAS[d].slice(0,3)+' '+texto(horarioEn(t.codigo,d))).join(' | ')).join('\n');
+window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
+function renderTodo(){
+ [copia_de,copia_a,r_trab,c_de,c_a,d_trab,f_trab].forEach(opciones);
+ listaChecks.innerHTML=activos().map(t=>`<label class="check"><input type="checkbox" class="chkTrab" value="${t.codigo}"> <b>${t.codigo}</b> ${t.nombre}</label>`).join('');
+ diasNoPuede.innerHTML=ORDEN.map(d=>`<label class="check"><input type="checkbox" class="chkNoPuede" value="${d}"> No puede ${DIAS[d]}</label>`).join('');
+ renderSemana();revisarAlertas();renderCobertura();renderMes();
+ listaRotativos.innerHTML=Object.entries(DB.rotativos).map(([cod,r])=>`<div class="card"><b>${cod}</b> ${r.tipo} empieza ${r.inicio}</div>`).join('');
+ listaCambios.innerHTML=DB.cambiosTurno.map(c=>`<div class="card"><b>${c.de} → ${c.a}</b> ${DIAS[c.dia]} ${c.estado}<br><small>${c.motivo||''}</small>
+ ${c.estado==='PENDIENTE'?`<br><button class="verde" onclick="aprobarCambio(${c.id})">✅ Aprobar</button><button class="rojo" onclick="rechazarCambio(${c.id})">Rechazar</button>`:''}</div>`).join('');
+ listaDisponibilidad.innerHTML=Object.entries(DB.disponibilidad).map(([cod,dias])=>`<div class="card"><b>${cod}</b> no puede ${dias.map(d=>DIAS[d]).join(', ')}</div>`).join('');
+ listaFechas.innerHTML=Object.entries(DB.horariosFecha).flatMap(([cod,fechas])=>Object.entries(fechas).map(([fecha,h])=>`<div class="card"><b>${cod}</b> ${fecha} ${h.estado}</div>`)).join('');
+ listaHistorial.innerHTML=DB.historialHorarios.map(h=>`<div class="card"><small>${h.fecha}</small><br>${h.txt}</div>`).join('');
+}
+f_fecha.value=new Date().toISOString().split('T')[0];
+mesVista.value=new Date().toISOString().slice(0,7);
+cob_dia.value=String(new Date().getDay());
+renderTodo();
+</script></body></html>

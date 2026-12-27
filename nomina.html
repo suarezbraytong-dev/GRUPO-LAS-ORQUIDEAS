@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nómina COMPLETA - Las Orquídeas</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial;background:#f3efff;margin:0;color:#2d1b4e}
+.container{max-width:1150px;margin:auto;background:#fff;padding:16px;min-height:100vh}h1{color:#6c3483}
+input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #c9a9e0;border-radius:8px}
+button{background:#6c3483;color:#fff;border:none;padding:10px 12px;border-radius:8px;font-weight:bold;cursor:pointer;margin:3px}
+.verde{background:#00b894}.rojo{background:#e71d36}.naranja{background:#ff9f1c}.wa{background:#25D366}.gris{background:#636e72}
+#menu{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}.tab{background:#e8d5f5;color:#2d1b4e}.tab.activo{background:#6c3483;color:#fff}
+@media(max-width:700px){#menu{display:none;flex-direction:column}#menu.abierto{display:flex}#menu .tab{width:100%;text-align:left}}
+.modulo{display:none}.modulo.activo{display:block}.card{background:#faf5ff;padding:14px;border-radius:12px;margin:10px 0;border-left:5px solid #6c3483}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:700px){.grid{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{border:1px solid #ddd;padding:7px;text-align:center}th{background:#6c3483;color:#fff}
+.alerta{background:#ffeaa7;padding:12px;border-radius:8px;margin:8px 0}.peligro{background:#ff7675;color:#fff;padding:12px;border-radius:8px;margin:8px 0;font-weight:bold}
+.foto{width:70px;height:70px;object-fit:cover;border-radius:50%}
+</style></head><body><div class="container">
+<div style="display:flex;gap:10px;align-items:center"><button onclick="menu.classList.toggle('abierto')" style="font-size:22px">☰</button>
+<div><h1>💰 Nómina COMPLETA Las Orquídeas</h1><small>Panel del jefe</small></div></div>
+
+<div id="menu">
+<button class="tab activo" onclick="tab(0,this)">👥 Trabajadores</button>
+<button class="tab" onclick="tab(1,this)">🧾 Liquidar</button>
+<button class="tab" onclick="tab(2,this)">➕ Novedades</button>
+<button class="tab" onclick="tab(3,this)">🏖️ Vacaciones/Incap.</button>
+<button class="tab" onclick="tab(4,this)">🎁 Prestaciones</button>
+<button class="tab" onclick="tab(5,this)">👋 Retiro</button>
+<button class="tab" onclick="tab(6,this)">📸 Marcaciones</button>
+<button class="tab" onclick="tab(7,this)">💸 Pagos</button>
+<button class="tab" onclick="tab(8,this)">⚙️ Configuración</button>
+</div>
+
+<div id="m0" class="modulo activo"><h2>Trabajadores</h2>
+<div class="card"><div class="grid">
+<div><label>Código</label><input id="t_codigo" placeholder="001">
+<label>Nombre</label><input id="t_nombre"><label>Cédula</label><input id="t_cedula">
+<label>Cargo</label><input id="t_cargo"><label>Fecha ingreso</label><input type="date" id="t_ingreso"></div>
+<div><label>Salario mensual</label><input type="number" id="t_salario" value="1750905">
+<label>WhatsApp</label><input id="t_tel" placeholder="3001234567">
+<label>Banco / cuenta</label><input id="t_banco">
+<label>Foto</label><input type="file" id="t_foto" accept="image/*">
+<label>Estado</label><select id="t_activo"><option value="1">Activo</option><option value="0">Inactivo</option></select></div>
+</div><button class="verde" onclick="guardarTrabajador()">💾 Guardar</button></div>
+<div id="listaTrabajadores"></div></div>
+
+<div id="m1" class="modulo"><h2>Liquidar nómina</h2>
+<div class="card"><div class="grid">
+<div><label>Desde</label><input type="date" id="liq_desde"><label>Hasta</label><input type="date" id="liq_hasta"></div>
+<div><label>Tipo</label><select id="liq_tipo"><option value="0.5">Quincena</option><option value="1">Mes</option></select>
+<label><input type="checkbox" id="liq_usarMarcaciones" checked style="width:auto"> Calcular recargos desde marcaciones</label></div>
+</div><button class="verde" onclick="liquidarTodos()">🧾 Liquidar TODOS</button>
+<p><small>Extras y novedades se cargan en la pestaña Novedades. Periodo ya pagado no se repite.</small></p></div>
+<div id="resultadoLiquidacion"></div></div>
+
+<div id="m2" class="modulo"><h2>Novedades del periodo</h2>
+<div class="card"><select id="n_trab"></select>
+<label>Periodo (igual que en Liquidar)</label>
+<div class="grid"><input type="date" id="n_desde"><input type="date" id="n_hasta"></div>
+<div class="grid">
+<div><label>Horas extra diurnas</label><input type="number" id="n_extraD" value="0">
+<label>Horas extra nocturnas</label><input type="number" id="n_extraN" value="0">
+<label>Horas recargo nocturno</label><input type="number" id="n_recNoc" value="0">
+<label>Horas dominical/festivo</label><input type="number" id="n_domFest" value="0"></div>
+<div><label>Bonificación $</label><input type="number" id="n_bono" value="0">
+<label>Comisiones $</label><input type="number" id="n_comision" value="0">
+<label>Descuento / préstamo $</label><input type="number" id="n_descuento" value="0">
+<label>Días no trabajados sin pago</label><input type="number" id="n_diasNo" value="0"></div>
+</div><button class="verde" onclick="guardarNovedad()">💾 Guardar novedad</button></div>
+<div id="listaNovedades"></div></div>
+
+<div id="m3" class="modulo"><h2>Vacaciones e incapacidades</h2>
+<div class="card"><select id="v_trab"></select>
+<select id="v_tipo"><option value="VACACIONES">Vacaciones</option><option value="INCAPACIDAD">Incapacidad</option><option value="LICENCIA">Licencia</option></select>
+<div class="grid"><div><label>Desde</label><input type="date" id="v_desde"></div>
+<div><label>Hasta</label><input type="date" id="v_hasta"></div></div>
+<input id="v_obs" placeholder="Observación / EPS / radicado">
+<button class="verde" onclick="guardarVacIncap()">Guardar y bloquear horarios</button></div>
+<div id="listaVacIncap"></div></div>
+
+<div id="m4" class="modulo"><h2>Prestaciones sociales</h2>
+<div class="card"><select id="p_trab"></select>
+<div class="grid"><div><label>Desde</label><input type="date" id="p_desde"></div>
+<div><label>Hasta</label><input type="date" id="p_hasta"></div></div>
+<button class="verde" onclick="calcularPrestaciones()">Calcular prima, cesantías, intereses y vacaciones</button>
+<div id="resultadoPrestaciones"></div></div></div>
+
+<div id="m5" class="modulo"><h2>Liquidación final por retiro</h2>
+<div class="card"><select id="r_trab"></select>
+<label>Fecha retiro</label><input type="date" id="r_fecha">
+<label>Motivo</label><select id="r_motivo">
+<option>Renuncia voluntaria</option><option>Terminación con justa causa</option>
+<option>Terminación sin justa causa</option><option>Fin de contrato</option><option>Mutuo acuerdo</option></select>
+<label>Días salario pendientes</label><input type="number" id="r_diasSalario" value="0">
+<button class="naranja" onclick="liquidacionFinal()">Calcular liquidación final</button>
+<div id="resultadoRetiro"></div></div></div>
+
+<div id="m6" class="modulo"><h2>📸 Marcaciones</h2>
+<div class="card"><input type="date" id="fechaReporteMarc">
+<button onclick="renderMarcacionesAdmin()">🔍 Ver</button>
+<button class="wa" onclick="waReporteMarc()">📲 WhatsApp</button>
+<button onclick="exportarMarcaciones()">📥 Excel</button>
+<div id="reporteMarcaciones" style="overflow-x:auto"></div></div>
+<div class="card"><h3>😬 Salidas olvidadas</h3><div id="listaOlvidosAdmin"></div></div></div>
+
+<div id="m7" class="modulo"><h2>Pagos hechos</h2>
+<button onclick="exportarPagos()">📥 Excel pagos</button><div id="listaPagos"></div></div>
+
+<div id="m8" class="modulo"><h2>Configuración</h2>
+<div class="card"><div class="grid">
+<div><label>Auxilio transporte</label><input type="number" id="cfg_auxilio">
+<label>Horas mes (divisor)</label><input type="number" id="cfg_horasMes">
+<label>Minutos gracia marcador</label><input type="number" id="cfg_gracia"></div>
+<div><label>% Extra diurna</label><input type="number" id="cfg_extraD">
+<label>% Extra nocturna</label><input type="number" id="cfg_extraN">
+<label>% Recargo nocturno</label><input type="number" id="cfg_recNoc">
+<label>% Dominical/festivo</label><input type="number" id="cfg_domFest">
+<label style="display:flex;gap:8px"><input type="checkbox" id="cfg_foto" style="width:auto"> Foto obligatoria al marcar</label></div>
+</div><button class="verde" onclick="guardarConfig()">Guardar configuración</button></div></div>
+</div>
+
+<script>
+let DB=JSON.parse(localStorage.getItem('NOMINA_ORQ_V2')||'null')||{};
+DB.trabajadores=DB.trabajadores||[];DB.horarios=DB.horarios||{};DB.horariosFecha=DB.horariosFecha||{};
+DB.marcaciones=DB.marcaciones||[];DB.olvidos=DB.olvidos||[];DB.pagos=DB.pagos||[];
+DB.novedades=DB.novedades||[];DB.vacIncap=DB.vacIncap||[];
+DB.configMarcador=DB.configMarcador||{clave:'1234',gracia:5,fotoObligatoria:false};
+DB.configNomina=DB.configNomina||{auxilio:249095,horasMes:182,extraD:25,extraN:75,recNoc:35,domFest:90};
+DB.trabajadores.forEach(t=>{if(t.activo===undefined)t.activo=true});
+let fotoTrabajador='',ultimaLiquidacion=[];
+
+function save(){localStorage.setItem('NOMINA_ORQ_V2',JSON.stringify(DB))}
+function pesos(n){return '$'+Math.round(n||0).toLocaleString('es-CO')}
+function horaNum(h){return +h.split(':')[0]+(+h.split(':')[1])/60}
+function tab(i,b){document.querySelectorAll('.modulo').forEach((m,x)=>m.classList.toggle('activo',x===i));
+document.querySelectorAll('.tab').forEach(t=>t.classList.remove('activo'));b.classList.add('activo');
+menu.classList.remove('abierto');renderTodo()}
+function activos(){return DB.trabajadores.filter(t=>t.activo)}
+function opciones(s){s.innerHTML='<option value="">Seleccione</option>'+activos().map(t=>`<option value="${t.codigo}">${t.codigo} - ${t.nombre}</option>`).join('')}
+t_foto.onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>fotoTrabajador=r.result;r.readAsDataURL(f)};
+
+function guardarTrabajador(){
+ if(!t_codigo.value.trim()||!t_nombre.value.trim())return alert('Código y nombre obligatorios');
+ let cod=t_codigo.value.trim(),ex=DB.trabajadores.find(t=>String(t.codigo)===cod);
+ let d={codigo:cod,nombre:t_nombre.value.trim(),cedula:t_cedula.value,cargo:t_cargo.value,
+ ingreso:t_ingreso.value,salario:+t_salario.value||0,tel:t_tel.value,banco:t_banco.value,activo:t_activo.value==='1'};
+ if(fotoTrabajador)d.foto=fotoTrabajador;
+ if(ex)Object.assign(ex,d);else DB.trabajadores.push(d);
+ save();fotoTrabajador='';renderTodo();alert('Guardado '+cod);
+}
+function editarTrabajador(cod){let t=DB.trabajadores.find(x=>String(x.codigo)===String(cod));
+t_codigo.value=t.codigo;t_nombre.value=t.nombre;t_cedula.value=t.cedula||'';t_cargo.value=t.cargo||'';
+t_ingreso.value=t.ingreso||'';t_salario.value=t.salario||0;t_tel.value=t.tel||'';t_banco.value=t.banco||'';
+t_activo.value=t.activo?'1':'0';window.scrollTo(0,0)}
+
+function guardarNovedad(){
+ if(!n_trab.value||!n_desde.value||!n_hasta.value)return alert('Trabajador y periodo obligatorios');
+ let periodo=n_desde.value+' a '+n_hasta.value;
+ DB.novedades=DB.novedades.filter(n=>!(n.codigo===n_trab.value&&n.periodo===periodo));
+ DB.novedades.unshift({codigo:n_trab.value,periodo,extraD:+n_extraD.value||0,extraN:+n_extraN.value||0,
+ recNoc:+n_recNoc.value||0,domFest:+n_domFest.value||0,bono:+n_bono.value||0,comision:+n_comision.value||0,
+ descuento:+n_descuento.value||0,diasNo:+n_diasNo.value||0});
+ save();renderTodo();alert('Novedad guardada para '+periodo);
+}
+function recargosMarcaciones(t,desde,hasta){
+ let recNoc=0,domFest=0,dias=0,tardanzas=0,sinSalida=0;
+ DB.marcaciones.filter(m=>m.codigo===t.codigo&&m.fecha>=desde&&m.fecha<=hasta&&m.entrada).forEach(m=>{
+  dias++;tardanzas+=m.minutosTarde||0;if(!m.salida)sinSalida++;
+  if(m.salida){
+   let ini=horaNum(m.entrada),fin=horaNum(m.salida);if(fin<ini)fin+=24;
+   for(let h=ini;h<fin;h+=0.5){let hh=h%24;if(hh>=19||hh<6)recNoc+=0.5}
+   let dia=new Date(m.fecha+'T12:00').getDay();
+   if(dia===0)domFest+=(fin-ini);
+  }
+ });
+ return{recNoc,domFest,dias,tardanzas,sinSalida};
+}
+function liquidarTodos(){
+ if(!liq_desde.value||!liq_hasta.value)return alert('Elige periodo');
+ let periodo=liq_desde.value+' a '+liq_hasta.value,factor=+liq_tipo.value,cfg=DB.configNomina;
+ let html='',total=0;ultimaLiquidacion=[];
+ activos().forEach(t=>{
+  if(DB.pagos.find(p=>p.codigo===t.codigo&&p.periodo===periodo)){
+   html+=`<div class="alerta">⚠️ ${t.codigo} ${t.nombre}: ${periodo} YA PAGADO</div>`;return;
+  }
+  let nov=DB.novedades.find(n=>n.codigo===t.codigo&&n.periodo===periodo)||
+   {extraD:0,extraN:0,recNoc:0,domFest:0,bono:0,comision:0,descuento:0,diasNo:0};
+  let marc=liq_usarMarcaciones.checked?recargosMarcaciones(t,liq_desde.value,liq_hasta.value)
+   :{recNoc:0,domFest:0,dias:0,tardanzas:0,sinSalida:0};
+  let valorHora=(t.salario||0)/(cfg.horasMes||182);
+  let base=(t.salario||0)*factor-((t.salario||0)/30)*(nov.diasNo||0);
+  let auxilio=cfg.auxilio*factor;
+  let vExtraD=nov.extraD*valorHora*(1+cfg.extraD/100);
+  let vExtraN=nov.extraN*valorHora*(1+cfg.extraN/100);
+  let horasRecNoc=nov.recNoc+marc.recNoc;
+  let vRecNoc=horasRecNoc*valorHora*(cfg.recNoc/100);
+  let horasDom=nov.domFest+marc.domFest;
+  let vDom=horasDom*valorHora*(cfg.domFest/100);
+  let devengado=base+auxilio+vExtraD+vExtraN+vRecNoc+vDom+nov.bono+nov.comision;
+  let baseSeguridad=base+vExtraD+vExtraN+vRecNoc+vDom+nov.bono+nov.comision;
+  let salud=baseSeguridad*0.04,pension=baseSeguridad*0.04;
+  let neto=devengado-salud-pension-nov.descuento;
+  total+=neto;
+  let pago={id:Date.now()+Math.random(),codigo:t.codigo,nombre:t.nombre,periodo,base,auxilio,
+   vExtraD,vExtraN,vRecNoc,vDom,bono:nov.bono,comision:nov.comision,salud,pension,
+   descuento:nov.descuento,neto,dias:marc.dias,tardanzas:marc.tardanzas,
+   fechaPago:new Date().toLocaleString('es-CO')};
+  DB.pagos.unshift(pago);ultimaLiquidacion.push(pago);
+  html+=`<div class="card"><b>${t.codigo} - ${t.nombre}</b><br>
+  Días marcados ${marc.dias} | Tardanza ${marc.tardanzas} min ${marc.sinSalida?'| ⚠️ '+marc.sinSalida+' sin salida':''}<br>
+  Salario: ${pesos(base)} | Auxilio: ${pesos(auxilio)}<br>
+  Extra diurna: ${pesos(vExtraD)} | Extra nocturna: ${pesos(vExtraN)}<br>
+  Recargo nocturno (${horasRecNoc.toFixed(1)}h): ${pesos(vRecNoc)}<br>
+  Dominical/festivo (${horasDom.toFixed(1)}h): ${pesos(vDom)}<br>
+  Bonificación/comisión: ${pesos(nov.bono+nov.comision)}<br>
+  Salud: -${pesos(salud)} | Pensión: -${pesos(pension)} | Descuento: -${pesos(nov.descuento)}
+  <h3>Neto: ${pesos(neto)}</h3>
+  <button onclick="imprimirDesprendible('${t.codigo}','${periodo}')">🖨️ Desprendible</button>
+  <button class="wa" onclick="waDesprendible('${t.codigo}','${periodo}')">📲 WhatsApp</button></div>`;
+ });
+ save();renderPagos();
+ resultadoLiquidacion.innerHTML=html+`<div class="card"><h2>Total nómina: ${pesos(total)}</h2></div>`;
+}
+function buscarPago(cod,periodo){return DB.pagos.find(p=>p.codigo===cod&&p.periodo===periodo)}
+function textoDesprendible(cod,periodo){
+ let t=DB.trabajadores.find(x=>String(x.codigo)===String(cod)),p=buscarPago(cod,periodo);
+ if(!p)return '';
+ return `⚰️🌺 FUNERARIA LAS ORQUÍDEAS\nDesprendible de pago\n${t.codigo} ${t.nombre}\nCC ${t.cedula||'-'} | ${t.cargo||''}\nPeriodo: ${periodo}\n`+
+ `Salario ${pesos(p.base)}\nAuxilio ${pesos(p.auxilio)}\nExtra diurna ${pesos(p.vExtraD)}\nExtra nocturna ${pesos(p.vExtraN)}\n`+
+ `Recargo nocturno ${pesos(p.vRecNoc)}\nDominical/festivo ${pesos(p.vDom)}\nBonos/comisiones ${pesos((p.bono||0)+(p.comision||0))}\n`+
+ `Salud -${pesos(p.salud)}\nPensión -${pesos(p.pension)}\nDescuentos -${pesos(p.descuento)}\nNETO A PAGAR ${pesos(p.neto)}`;
+}
+function imprimirDesprendible(cod,periodo){
+ let w=window.open('','_blank');
+ w.document.write('<pre style="font-family:Arial;font-size:16px">'+textoDesprendible(cod,periodo)+'</pre>');
+ w.document.close();w.print();
+}
+function waDesprendible(cod,periodo){
+ let t=DB.trabajadores.find(x=>String(x.codigo)===String(cod));
+ window.open('https://wa.me/57'+(t.tel||'').replace(/\D/g,'')+'?text='+encodeURIComponent(textoDesprendible(cod,periodo)),'_blank');
+}
+function guardarVacIncap(){
+ if(!v_trab.value||!v_desde.value||!v_hasta.value)return alert('Trabajador y fechas obligatorios');
+ DB.vacIncap.unshift({id:Date.now(),codigo:v_trab.value,tipo:v_tipo.value,desde:v_desde.value,hasta:v_hasta.value,obs:v_obs.value});
+ DB.horariosFecha[v_trab.value]=DB.horariosFecha[v_trab.value]||{};
+ let f=new Date(v_desde.value+'T12:00'),fin=new Date(v_hasta.value+'T12:00');
+ while(f<=fin){
+  DB.horariosFecha[v_trab.value][f.toISOString().split('T')[0]]=
+   {entrada:'00:00',salida:'00:00',estado:v_tipo.value==='LICENCIA'?'DESCANSO':v_tipo.value,turno:v_tipo.value};
+  f.setDate(f.getDate()+1);
+ }
+ save();renderTodo();alert('Guardado. Horarios y marcador quedan bloqueados en esas fechas.');
+}
+function diasEntre(a,b){return Math.max(0,Math.round((new Date(b)-new Date(a))/86400000)+1)}
+function prestaciones(t,desde,hasta){
+ let dias=diasEntre(desde,hasta),base=(t.salario||0)+(DB.configNomina.auxilio||0);
+ return{dias,prima:base*dias/360,cesantias:base*dias/360,
+  intereses:(base*dias/360)*0.12*dias/360,vacaciones:(t.salario||0)*dias/720};
+}
+function calcularPrestaciones(){
+ let t=activos().find(x=>x.codigo===p_trab.value);
+ if(!t||!p_desde.value||!p_hasta.value)return alert('Trabajador y fechas obligatorios');
+ let p=prestaciones(t,p_desde.value,p_hasta.value);
+ resultadoPrestaciones.innerHTML=`<div class="card"><b>${t.codigo} ${t.nombre}</b> - ${p.dias} días<br>
+ Prima: <b>${pesos(p.prima)}</b><br>Cesantías: <b>${pesos(p.cesantias)}</b><br>
+ Intereses cesantías: <b>${pesos(p.intereses)}</b><br>Vacaciones: <b>${pesos(p.vacaciones)}</b>
+ <h3>Total prestaciones: ${pesos(p.prima+p.cesantias+p.intereses+p.vacaciones)}</h3></div>`;
+}
+function liquidacionFinal(){
+ let t=DB.trabajadores.find(x=>x.codigo===r_trab.value);
+ if(!t||!r_fecha.value)return alert('Trabajador y fecha retiro obligatorios');
+ let desde=t.ingreso||r_fecha.value;
+ let p=prestaciones(t,desde,r_fecha.value);
+ let salarioPendiente=(t.salario||0)/30*(+r_diasSalario.value||0);
+ let total=p.prima+p.cesantias+p.intereses+p.vacaciones+salarioPendiente;
+ resultadoRetiro.innerHTML=`<div class="card"><b>${t.codigo} ${t.nombre}</b><br>
+ Ingreso ${desde} | Retiro ${r_fecha.value} | ${r_motivo.value} | ${p.dias} días<br>
+ Salario pendiente: ${pesos(salarioPendiente)}<br>Prima: ${pesos(p.prima)}<br>
+ Cesantías: ${pesos(p.cesantias)}<br>Intereses: ${pesos(p.intereses)}<br>
+ Vacaciones: ${pesos(p.vacaciones)}<h2>Total liquidación final: ${pesos(total)}</h2>
+ <button class="rojo" onclick="confirmarRetiro('${t.codigo}')">Confirmar retiro e inactivar</button></div>`;
+}
+function confirmarRetiro(cod){
+ let t=DB.trabajadores.find(x=>String(x.codigo)===String(cod));
+ t.activo=false;t.fechaRetiro=r_fecha.value;t.motivoRetiro=r_motivo.value;
+ save();renderTodo();alert('Trabajador inactivado por retiro');
+}
+// Marcaciones
+function renderMarcacionesAdmin(){
+ let fecha=fechaReporteMarc.value||new Date().toISOString().split('T')[0];
+ let lista=DB.marcaciones.filter(m=>m.fecha===fecha);
+ reporteMarcaciones.innerHTML=lista.length?
+ '<table><tr><th>Foto entrada</th><th>Foto salida</th><th>Código</th><th>Nombre</th><th>Entrada</th><th>Salida</th><th>Horas</th><th>Tarde</th></tr>'+
+ lista.map(m=>{let horas='-';if(m.entrada&&m.salida){let ini=horaNum(m.entrada),fin=horaNum(m.salida);if(fin<ini)fin+=24;horas=(fin-ini).toFixed(2)+'h'}
+ return `<tr><td>${m.fotoEntrada?`<img src="${m.fotoEntrada}" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:'-'}</td>
+ <td>${m.fotoSalida?`<img src="${m.fotoSalida}" style="width:80px;height:80px;object-fit:cover;border-radius:10px">`:'-'}</td>
+ <td><b>${m.codigo}</b></td><td style="text-align:left">${m.nombre||''}</td><td>${m.entrada||'-'}</td>
+ <td>${m.salida||'⚠️ sin salida'}</td><td><b>${horas}</b></td><td>${m.minutosTarde||0} min</td></tr>`}).join('')+'</table>'
+ :'<p>Sin marcaciones</p>';
+ let dia=new Date(fecha+'T12:00').getDay();
+ let sin=activos().filter(t=>((DB.horariosFecha[t.codigo]||{})[fecha]||(DB.horarios[t.codigo]||{})[dia])?.estado==='TRABAJA'&&!lista.find(m=>m.codigo===t.codigo));
+ if(sin.length)reporteMarcaciones.innerHTML+='<div class="peligro">⛔ No marcaron: '+sin.map(t=>t.codigo+' '+t.nombre).join(', ')+'</div>';
+ listaOlvidosAdmin.innerHTML=DB.olvidos.map(o=>`<div class="card"><b>${o.codigo} ${o.nombre}</b><br>
+ ${o.fecha} salida ${o.hora} - ${o.estado}<br><small>${o.motivo||''}</small>
+ ${o.estado==='PENDIENTE'?`<br><button class="verde" onclick="aprobarOlvido(${o.id})">✅ Aprobar</button>
+ <button class="rojo" onclick="rechazarOlvido(${o.id})">Rechazar</button>`:''}</div>`).join('')||'Sin solicitudes';
+}
+function aprobarOlvido(id){let o=DB.olvidos.find(x=>x.id===id);
+let m=DB.marcaciones.find(x=>x.codigo===o.codigo&&x.fecha===o.fecha);
+if(!m){m={id:Date.now(),codigo:o.codigo,nombre:o.nombre,fecha:o.fecha};DB.marcaciones.push(m)}
+m.salida=o.hora;m.salidaHora=o.hora;m.salidaAprobada=true;o.estado='APROBADO';save();renderMarcacionesAdmin()}
+function rechazarOlvido(id){DB.olvidos.find(x=>x.id===id).estado='RECHAZADO';save();renderMarcacionesAdmin()}
+function waReporteMarc(){let fecha=fechaReporteMarc.value;
+let msg='📋 Marcaciones '+fecha+'\n'+DB.marcaciones.filter(m=>m.fecha===fecha)
+.map(m=>`${m.codigo} ${m.nombre}: ${m.entrada||'-'} a ${m.salida||'sin salida'}`).join('\n');
+window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')}
+function descargarCSV(filas,nombre){let a=document.createElement('a');
+a.href=URL.createObjectURL(new Blob(['\ufeff'+filas.map(r=>r.map(x=>`"${x}"`).join(';')).join('\n')],{type:'text/csv'}));
+a.download=nombre;a.click()}
+function exportarMarcaciones(){let f=[['Codigo','Nombre','Fecha','Entrada','Salida','Tarde']];
+DB.marcaciones.filter(m=>m.fecha===fechaReporteMarc.value).forEach(m=>f.push([m.codigo,m.nombre,m.fecha,m.entrada||'',m.salida||'',m.minutosTarde||0]));
+descargarCSV(f,'MARCACIONES.csv')}
+function exportarPagos(){let f=[['Codigo','Nombre','Periodo','Neto','FechaPago']];
+DB.pagos.forEach(p=>f.push([p.codigo,p.nombre,p.periodo,Math.round(p.neto),p.fechaPago]));descargarCSV(f,'PAGOS.csv')}
+function guardarConfig(){
+ DB.configNomina={auxilio:+cfg_auxilio.value||0,horasMes:+cfg_horasMes.value||182,
+ extraD:+cfg_extraD.value||0,extraN:+cfg_extraN.value||0,recNoc:+cfg_recNoc.value||0,domFest:+cfg_domFest.value||0};
+ DB.configMarcador.gracia=+cfg_gracia.value||0;DB.configMarcador.fotoObligatoria=cfg_foto.checked;
+ save();alert('Configuración guardada');
+}
+function renderPagos(){listaPagos.innerHTML=DB.pagos.map(p=>`<div class="card"><b>${p.codigo} ${p.nombre}</b><br>
+${p.periodo}<br>Neto <b>${pesos(p.neto)}</b><br><small>${p.fechaPago}</small><br>
+<button onclick="imprimirDesprendible('${p.codigo}','${p.periodo}')">🖨️ Desprendible</button></div>`).join('')||'Sin pagos'}
+function renderTodo(){
+ [n_trab,v_trab,p_trab,r_trab].forEach(opciones);
+ listaTrabajadores.innerHTML=DB.trabajadores.map(t=>`<div class="card">
+ ${t.foto?`<img class="foto" src="${t.foto}">`:''}<b>${t.codigo} - ${t.nombre}</b> ${t.activo?'✅':'⛔'}<br>
+ <small>${t.cargo||''} | CC ${t.cedula||'-'} | Ingreso ${t.ingreso||'-'}</small><br>
+ Salario <b>${pesos(t.salario)}</b><br><button onclick="editarTrabajador('${t.codigo}')">✏️ Editar</button></div>`).join('')||'Sin trabajadores';
+ listaNovedades.innerHTML=DB.novedades.map(n=>`<div class="card"><b>${n.codigo}</b> ${n.periodo}<br>
+ ExtraD ${n.extraD}h ExtraN ${n.extraN}h RecNoc ${n.recNoc}h Dom ${n.domFest}h Bono ${pesos(n.bono)} Descuento ${pesos(n.descuento)}</div>`).join('');
+ listaVacIncap.innerHTML=DB.vacIncap.map(v=>`<div class="card"><b>${v.codigo}</b> ${v.tipo} ${v.desde} a ${v.hasta}<br><small>${v.obs||''}</small></div>`).join('');
+ let c=DB.configNomina;cfg_auxilio.value=c.auxilio;cfg_horasMes.value=c.horasMes;
+ cfg_extraD.value=c.extraD;cfg_extraN.value=c.extraN;cfg_recNoc.value=c.recNoc;cfg_domFest.value=c.domFest;
+ cfg_gracia.value=DB.configMarcador.gracia;cfg_foto.checked=DB.configMarcador.fotoObligatoria;
+ renderPagos();renderMarcacionesAdmin();
+}
+let hoy=new Date().toISOString().split('T')[0];
+fechaReporteMarc.value=hoy;liq_hasta.value=hoy;n_hasta.value=hoy;v_desde.value=hoy;v_hasta.value=hoy;r_fecha.value=hoy;p_hasta.value=hoy;
+liq_desde.value=hoy.slice(0,8)+'01';n_desde.value=liq_desde.value;p_desde.value=hoy.slice(0,5)+'01-01';
+renderTodo();
+</script></body></html>
